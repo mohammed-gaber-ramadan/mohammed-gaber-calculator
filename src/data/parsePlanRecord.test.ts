@@ -49,14 +49,6 @@ describe('GR-6 #5: parsePlanRecord rejects every malformed shape', () => {
     expect(parsePlanRecord(mutate(good()))).toBeNull();
   });
 
-  it('reads a plan saved with the old `period` text, with empty period dates', () => {
-    const legacyInput: Record<string, unknown> = { ...planE(), period: 'Q1 2027' };
-    delete legacyInput.periodStart;
-    delete legacyInput.periodEnd;
-    const value = { ...good(), input: legacyInput };
-    expect(parsePlanRecord(value)?.input).toEqual({ ...planE(), periodStart: '', periodEnd: '' });
-  });
-
   it('accepts 0 courses in a draft and keeps each text exactly', () => {
     const value = { ...good(), input: { ...planE({ name: '  <b>x</b>  ' }), courses: [] } };
     expect(parsePlanRecord(value)?.input.name).toBe('  <b>x</b>  ');

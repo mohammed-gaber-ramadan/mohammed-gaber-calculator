@@ -32,11 +32,8 @@ function parseInput(value: unknown): PlanInput | null {
   if (!isObject(value)) return null;
   const { name, currency, teamSize, budget, courses } = value;
   if (!isText(name) || !isText(teamSize) || !isText(budget)) return null;
-  // A.3 period dates. A plan saved before they existed holds `period` text instead: its dates start
-  // empty, as a draft's may, and nothing else of it is lost.
-  const legacy = value.periodStart === undefined && value.periodEnd === undefined && isText(value.period);
-  const periodStart = legacy ? '' : value.periodStart;
-  const periodEnd = legacy ? '' : value.periodEnd;
+  // A.3 period dates. Plans from schema version 1 (period text) are migrated before they are read.
+  const { periodStart, periodEnd } = value;
   if (!isText(periodStart) || !isText(periodEnd)) return null;
   if (!isText(currency) || !isCurrency(currency)) return null;
   if (!Array.isArray(courses) || courses.length > MAX_COURSES) return null;
