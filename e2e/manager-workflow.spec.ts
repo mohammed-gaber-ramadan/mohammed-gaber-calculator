@@ -485,7 +485,7 @@ for (const language of ['en', 'ar'] as const) {
 
     // ---------- S-9 and S-14 #6: my plan list ----------
 
-    test('S-9 #1, #2, #5: my list shows only my plans, newest first, with figures, status and an over-budget marker', async ({
+    test('S-9 #1, #2, #5, GR-4 #5: my list shows only my plans, newest first, with figures, status and an over-budget marker, both as text', async ({
       page,
     }) => {
       await start(page, { signedIn: false });

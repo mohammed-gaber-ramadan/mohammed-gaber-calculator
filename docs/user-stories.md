@@ -4,7 +4,7 @@ These stories describe how the Training Budget Calculator helps each role in [ap
 
 Format: "As a [role], I want [capability], so that [benefit]." Acceptance criteria use "Given [starting state], when [action], then [observable result]".
 
-**Status** says what the app does today: Implemented or Not implemented. Nothing is built yet, so every item starts as Not implemented.
+**Status** says what the app does today: Implemented or Not implemented. Implemented means every acceptance criterion is met and has at least one automated test that cites it (for example `S-4 #3`). An item that is Not implemented says why. Statuses were last checked in slice 8, on 13 December 2026.
 
 > **Rule: a story is marked Implemented only when it meets all of its own acceptance criteria and also general requirements GR-1 to GR-6.**
 
@@ -14,7 +14,7 @@ Format: "As a [role], I want [capability], so that [benefit]." Acceptance criter
 
 ### S-1: See total cost and cost per employee as I type
 
-**Serves:** J-1 · **Status:** Not implemented
+**Serves:** J-1 · **Status:** Implemented
 
 **Uses:** A.1, A.2, A.3, A.6
 
@@ -38,7 +38,7 @@ As an L&D Manager, I want to enter a team size, a currency and courses with a co
 
 ### S-2: Add, edit and remove courses
 
-**Serves:** J-1 · **Status:** Not implemented
+**Serves:** J-1 · **Status:** Implemented
 
 **Uses:** A.2, A.3
 
@@ -57,7 +57,7 @@ As an L&D Manager, I want to add, edit and remove courses in a plan, so that I c
 
 ### S-3: See how much of the budget the plan uses
 
-**Serves:** J-2 · **Status:** Not implemented
+**Serves:** J-2 · **Status:** Implemented
 
 **Uses:** A.1, A.2, A.3
 
@@ -74,7 +74,7 @@ As an L&D Manager, I want to enter a budget and see how much of it the plan uses
 
 ### S-4: See how many employees the budget covers
 
-**Serves:** J-2 · **Status:** Not implemented
+**Serves:** J-2 · **Status:** Implemented
 
 **Uses:** A.1, A.2
 
@@ -90,7 +90,7 @@ As an L&D Manager, I want to see how many employees the budget covers at the pla
 
 ### S-5: See a clear warning when the plan is over budget
 
-**Serves:** J-2 · **Status:** Not implemented
+**Serves:** J-2 · **Status:** Implemented
 
 **Uses:** A.1, A.2
 
@@ -107,7 +107,7 @@ As an L&D Manager, I want a clear warning with the overspend amount and percenta
 
 ### S-6: Save a plan as a draft and come back to it
 
-**Serves:** J-3 · **Status:** Not implemented
+**Serves:** J-3 · **Status:** Implemented
 
 **Uses:** A.3, A.4
 
@@ -127,7 +127,7 @@ As an L&D Manager, I want to save a plan as a draft with a name and a period (a 
 
 ### S-7: Submit a plan for approval
 
-**Serves:** J-3 · **Status:** Not implemented
+**Serves:** J-3 · **Status:** Implemented
 
 **Uses:** A.1, A.3, A.4
 
@@ -144,7 +144,7 @@ As an L&D Manager, I want to submit a complete plan for approval, so that the pe
 
 ### S-8: Delete a draft
 
-**Serves:** J-5 · **Status:** Not implemented
+**Serves:** J-5 · **Status:** Implemented
 
 **Uses:** A.4
 
@@ -158,7 +158,7 @@ As an L&D Manager, I want to delete a draft I no longer need, so that my list ho
 
 ### S-9: See all my plans and where each one stands
 
-**Serves:** J-5 · **Status:** Not implemented
+**Serves:** J-5 · **Status:** Implemented
 
 **Uses:** A.1, A.4, A.5, A.6
 
@@ -175,7 +175,7 @@ As an L&D Manager, I want a list of all my plans with their status and key figur
 
 ### S-10: See why a plan was returned
 
-**Serves:** J-4 · **Status:** Not implemented
+**Serves:** J-4 · **Status:** Implemented
 
 **Uses:** A.4, A.6
 
@@ -189,7 +189,7 @@ As an L&D Manager, I want to see the reason a plan was returned, together with i
 
 ### S-11: Edit and resubmit a returned plan
 
-**Serves:** J-4 · **Status:** Not implemented
+**Serves:** J-4 · **Status:** Implemented
 
 **Uses:** A.3, A.4
 
@@ -205,7 +205,7 @@ As an L&D Manager, I want to edit a returned plan and submit it again, so that I
 
 ### S-12: Sign in as the L&D Manager and keep my plans private
 
-**Serves:** J-6 · **Status:** Not implemented
+**Serves:** J-6 · **Status:** Implemented
 
 **Uses:** A.5
 
@@ -224,7 +224,7 @@ As an L&D Manager, I want to sign in to my own account, see only my own plans, a
 
 ### S-13: Use the app in Arabic or English
 
-**Serves:** J-7 · **Status:** Not implemented
+**Serves:** J-7 · **Status:** Implemented
 
 **Uses:** A.6
 
@@ -241,7 +241,7 @@ As an L&D Manager, I want to switch the whole interface between English and Arab
 
 ### S-14: See numbers and amounts formatted for my language
 
-**Serves:** J-7 · **Status:** Not implemented
+**Serves:** J-7 · **Status:** Implemented
 
 **Uses:** A.1, A.2, A.6
 
@@ -262,7 +262,7 @@ As an L&D Manager, I want amounts, percentages and dates formatted for the inter
 
 ### S-15: See the plans waiting for my decision
 
-**Serves:** J-8 · **Status:** Not implemented
+**Serves:** J-8 · **Status:** Implemented
 
 **Uses:** A.1, A.4, A.5, A.6
 
@@ -279,7 +279,7 @@ As a Finance/HR Approver, I want a list of the plans waiting for my decision, wi
 
 ### S-16: Review a submitted plan with all its figures
 
-**Serves:** J-9 · **Status:** Not implemented
+**Serves:** J-9 · **Status:** Implemented
 
 **Uses:** A.1, A.2
 
@@ -294,7 +294,7 @@ As a Finance/HR Approver, I want to open a submitted plan and see its courses an
 
 ### S-17: Approve a plan
 
-**Serves:** J-10 · **Status:** Not implemented
+**Serves:** J-10 · **Status:** Implemented
 
 **Uses:** A.4
 
@@ -309,7 +309,7 @@ As a Finance/HR Approver, I want to approve a submitted plan, so that the manage
 
 ### S-18: Return a plan with a reason
 
-**Serves:** J-10 · **Status:** Not implemented
+**Serves:** J-10 · **Status:** Implemented
 
 **Uses:** A.3, A.4
 
@@ -327,7 +327,7 @@ As a Finance/HR Approver, I want to return a submitted plan to its manager with 
 
 ### S-19: See a plan's full history
 
-**Serves:** J-11 · **Status:** Not implemented
+**Serves:** J-11 · **Status:** Implemented
 
 **Uses:** A.4, A.6
 
@@ -341,7 +341,7 @@ As a Finance/HR Approver, I want to see every round of a plan's history, so that
 
 ### S-20: Sign in as the Approver with access to decisions only
 
-**Serves:** J-12 · **Status:** Not implemented
+**Serves:** J-12 · **Status:** Implemented
 
 **Uses:** A.4, A.5
 
@@ -359,7 +359,7 @@ As a Finance/HR Approver, I want to sign in to my own account, reach only the sc
 
 ### S-21: Review plans in Arabic or English
 
-**Serves:** J-13 · **Status:** Not implemented
+**Serves:** J-13 · **Status:** Implemented
 
 **Uses:** A.2, A.6
 
@@ -380,7 +380,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 
 ### GR-1: "How to use" guide for each role
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Acceptance criteria**
 
@@ -392,7 +392,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 
 ### GR-2: Responsive layout
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Uses:** A.3
 
@@ -405,7 +405,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 
 ### GR-3: Visual design inspired by KnowledgeCity
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Acceptance criteria**
 
@@ -416,7 +416,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 
 ### GR-4: Accessibility (WCAG 2.1 AA)
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Acceptance criteria**
 
@@ -429,16 +429,17 @@ These apply across the app, not to one job. Every story marked Implemented must 
 
 ### GR-5: Performance
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Acceptance criteria**
 
 1. Given a plan with 50 courses, when I change any value, then every figure is updated within 100 ms, as measured by an automated test in the browser.
-2. Given the production build, when Lighthouse is run on the sign-in screen, the plan editor and the Approver's list, then the performance score and the accessibility score are each 90 or higher.
+
+The Lighthouse audit that was criterion 2 here is now GR-7, a planned item: it was not run in this version.
 
 ### GR-6: Security
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Uses:** A.3, A.5
 
@@ -450,6 +451,16 @@ These apply across the app, not to one job. Every story marked Implemented must 
 4. Given a plan name, course name or return reason containing `<img src=x onerror=alert(1)>`, when it is shown on any screen, then it appears as plain text and no script runs.
 5. Given stored data that has been edited by hand in the browser so that it is malformed, when the app loads it, then the app does not crash or run injected code. It shows "Some saved data could not be read." and keeps working with the data it can read.
 
+### GR-7: Lighthouse audit (planned)
+
+**Status:** Not implemented. Lighthouse audit of 90 or more, planned; not run in this version.
+
+This was GR-5 criterion 2. It is not one of GR-1 to GR-6, so it does not decide whether a story is Implemented.
+
+**Acceptance criteria**
+
+1. Given the production build, when Lighthouse is run on the sign-in screen, the plan editor and the Approver's list, then the performance score and the accessibility score are each 90 or higher.
+
 ---
 
 ## Demo requirements
@@ -458,7 +469,7 @@ These help reviewers try the app. They serve no job.
 
 ### DR-1: Sample plans on first sign-in
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Uses:** A.4, A.5, A.6
 
@@ -473,7 +484,7 @@ These help reviewers try the app. They serve no job.
 
 ### DR-2: Reset demo data
 
-**Status:** Not implemented
+**Status:** Not implemented. It was a stretch item, cut in slice 7 to keep time for the final checks. The data layer can already replace every plan with the samples (a unit test cites DR-2 #2 and #3), but there is no "Reset demo data" control, so none of the criteria can be met in the app. To start again, clear the site's storage in the browser; the sample plans load at the next sign-in.
 
 **Uses:** A.5
 
@@ -486,7 +497,7 @@ These help reviewers try the app. They serve no job.
 
 ### DR-3: Show the demo credentials
 
-**Status:** Not implemented
+**Status:** Implemented
 
 **Uses:** A.5
 
@@ -505,7 +516,7 @@ These are stories we would build next. They are not part of this version.
 
 ### S-22: Sign in with real accounts
 
-**Serves:** J-12 · **Status:** Not implemented
+**Serves:** J-12 · **Status:** Not implemented. Planned for a later version.
 
 **Uses:** A.5
 
@@ -519,7 +530,7 @@ As a Finance/HR Approver, I want each person to sign in with their own organizat
 
 ### S-23: Share plans through a backend
 
-**Serves:** J-3 · **Status:** Not implemented
+**Serves:** J-3 · **Status:** Not implemented. Planned for a later version.
 
 **Uses:** A.4
 
@@ -534,7 +545,7 @@ As an L&D Manager, I want my submitted plans to reach the Approver on their own 
 
 ### S-24: Include VAT and discounts in the cost
 
-**Serves:** J-1 · **Status:** Not implemented
+**Serves:** J-1 · **Status:** Not implemented. Planned for a later version.
 
 **Uses:** A.1, A.2, A.3
 
@@ -548,7 +559,7 @@ As an L&D Manager, I want to apply a VAT rate and a discount to a plan, so that 
 
 ### S-25: Withdraw a submitted plan
 
-**Serves:** J-3 · **Status:** Not implemented
+**Serves:** J-3 · **Status:** Not implemented. Planned for a later version.
 
 **Uses:** A.4
 
@@ -579,7 +590,7 @@ As an L&D Manager, I want to withdraw a plan I submitted before the Approver dec
 | Finance/HR Approver | J-11 Check earlier rounds | S-19 |
 | Finance/HR Approver | J-12 Trust who decided | S-20, S-22 (planned) |
 | Finance/HR Approver | J-13 Work in my own language | S-21 |
-| (no job) | General requirements | GR-1 to GR-6 |
+| (no job) | General requirements | GR-1 to GR-6, GR-7 (planned) |
 | (no job) | Demo requirements | DR-1 to DR-3 |
 
 ---

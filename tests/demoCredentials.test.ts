@@ -20,7 +20,7 @@ describe('demo credentials', () => {
   });
 
   it('DR-3 #2, #4: the README lists each account under "Public demo credentials, not secret"', () => {
-    const credentials = section(readme, '## Demo credentials');
+    const credentials = section(readme, '## Demo accounts');
     expect(credentials).toContain('Public demo credentials, not secret');
     for (const { email, password, person } of DEMO_ACCOUNTS) {
       const row = credentials.split('\n').find((line) => line.includes(`\`${email}\``));

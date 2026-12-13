@@ -52,6 +52,6 @@ When I review spending in a workplace that uses both Arabic and English, I want 
 Some planned items serve no job, so they are not user stories:
 
 - the per-role **How to use** guide, which helps people use the app but is not itself something they need to get done. It is listed under **General requirements** in user-stories.md, with the other requirements that apply across all stories.
-- sample plans loaded on first sign-in, including plans from a second manager, and the **Reset demo data** action. These help reviewers try the app rather than help either role do their job. They are listed under **Demo requirements** in user-stories.md.
+- sample plans loaded on first sign-in, including plans from a second manager, and the **Reset demo data** action (specified but not built in this version). These help reviewers try the app rather than help either role do their job. They are listed under **Demo requirements** in user-stories.md.
 
 Both sections have acceptance criteria and a status, but no job reference.
