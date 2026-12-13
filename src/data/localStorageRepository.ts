@@ -104,10 +104,19 @@ export function createLocalStorageRepository(getStorage: () => Storage | undefin
     return slot.plan.version === expectedVersion ? ok(slot.plan) : fail(CONFLICT);
   }
 
-  function loadSamples(storage: Storage, now: Date): boolean {
-    const samples = samplePlans(now);
+  function loadSamples(storage: Storage, samples: PlanRecord[], now: Date): boolean {
     // The "loaded" marker is written last, so a load that fails part-way is tried again next time.
     return write(storage, [schemaItem(), ...samples.map(planItem), [SAMPLE_LOADED_KEY, now.toISOString()]]);
+  }
+
+  /** Removes a key; false if the store refuses. */
+  function erase(storage: Storage, key: string): boolean {
+    try {
+      storage.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   return {
@@ -152,24 +161,32 @@ export function createLocalStorageRepository(getStorage: () => Storage | undefin
       return withStorage((storage) => {
         const current = readForChange(storage, id, expectedVersion);
         if (!current.ok) return fail(current.error);
-        storage.removeItem(keyOf(id));
-        return ok(null);
+        return erase(storage, keyOf(id)) ? ok(null) : unavailable('write-failed');
       });
     },
 
     ensureSampleData(now) {
       return withStorage((storage) => {
         if (storage.getItem(SAMPLE_LOADED_KEY) !== null) return ok({ loaded: false });
-        return loadSamples(storage, now) ? ok({ loaded: true }) : unavailable('write-failed');
+        return loadSamples(storage, samplePlans(now), now) ? ok({ loaded: true }) : unavailable('write-failed');
       });
     },
 
     resetToSampleData(now) {
       return withStorage((storage) => {
-        // Write the samples first, then remove every other plan, so a failed write loses nothing.
-        if (!loadSamples(storage, now)) return unavailable('write-failed');
-        const keep = new Set(samplePlans(now).map((p) => keyOf(p.id)));
-        for (const key of planKeys(storage)) if (!keep.has(key)) storage.removeItem(key);
+        // Each sample gets a version above the one it replaces, so a tab still holding the old
+        // version cannot save over the reset plan (A.4 #1).
+        const samples = samplePlans(now).map((sample) => {
+          const slot = readSlot(storage, keyOf(sample.id));
+          return slot.kind === 'plan' ? { ...sample, version: slot.plan.version + 1 } : sample;
+        });
+        // Samples are written first and other plans removed after. Writes go one key at a time, so a
+        // failure part-way can leave some sample plans already reset; it is reported as write-failed.
+        if (!loadSamples(storage, samples, now)) return unavailable('write-failed');
+        const keep = new Set(samples.map((p) => keyOf(p.id)));
+        for (const key of planKeys(storage)) {
+          if (!keep.has(key) && !erase(storage, key)) return unavailable('write-failed');
+        }
         return ok(null);
       });
     },

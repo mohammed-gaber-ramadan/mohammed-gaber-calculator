@@ -226,6 +226,15 @@ describe('history and timestamps', () => {
     expect(before.history).toEqual(snapshot);
   });
 
+  it('S-16 #3, A.4 #2: approving or returning never changes the plan\'s fields, even if an input is passed', () => {
+    const before = planRecord('submitted');
+    const input = planE({ budget: '999,999' });
+    for (const action of ['approve', 'return'] as const) {
+      const result = applyAction(before, { action, actor: approver, now: T1, reason: REASON, input });
+      expect(result.ok && result.plan?.input).toEqual(before.input);
+    }
+  });
+
   it('A.4: deleting a draft gives no plan', () => {
     expect(applyAction(planRecord('draft'), { action: 'delete', actor: manager, now: T1 })).toEqual({ ok: true, plan: null });
   });

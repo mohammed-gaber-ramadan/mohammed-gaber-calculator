@@ -97,7 +97,9 @@ export function applyAction(plan: PlanRecord, request: ActionRequest): Transitio
   if (!rule.from.includes(plan.status)) return refuse('wrong-status');
   if (rule.to === null) return { ok: true, plan: null };
 
-  const input = request.input ?? plan.input;
+  // Only the manager's own actions may change the fields (A.4 #2); a decision never does (S-16 #3).
+  const takesInput = action === 'save' || action === 'submit' || action === 'resubmit';
+  const input = (takesInput ? request.input : undefined) ?? plan.input;
   if (action === 'save' && !evaluatePlan(input).canSaveDraft) return refuse('invalid-plan');
   if ((action === 'submit' || action === 'resubmit') && !evaluatePlan(input).canSubmit) return refuse('invalid-plan');
 

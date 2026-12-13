@@ -201,6 +201,24 @@ describe('localStorage repository', () => {
       expect(storage.getItem('tbc.language')).toBe('ar');
     });
 
+    it('A.4 #1: reset gives each sample a newer version, so a tab holding the old version cannot save over it', async () => {
+      await repo.ensureSampleData(T0);
+      const draft = await repo.get('sample-layla-draft');
+      if (!draft.ok) throw new Error('missing sample');
+      await repo.update(draft.value, 1); // now version 2
+      await repo.resetToSampleData(T1);
+      const reset = await repo.get('sample-layla-draft');
+      expect(reset.ok && reset.value.version).toBe(3);
+      expect(await repo.update(draft.value, 1)).toEqual({ ok: false, error: { kind: 'conflict' } });
+    });
+
+    it('a refused removal is reported as write-failed, for delete and for reset', async () => {
+      await repo.create(planRecord());
+      storage.failRemoves = true;
+      expect(await repo.remove('plan-1', 1)).toEqual(unavailable('write-failed'));
+      expect(await repo.resetToSampleData(T1)).toEqual(unavailable('write-failed'));
+    });
+
     it('reset reports a failed write', async () => {
       await repo.ensureSampleData(T0);
       storage.failWrites = true;

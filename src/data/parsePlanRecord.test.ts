@@ -35,6 +35,10 @@ describe('GR-6 #5: parsePlanRecord rejects every malformed shape', () => {
     ['an entry with an empty actor id', (r) => ({ ...r, history: [{ action: 'created', actorId: '', actorName: 'a', at }] })],
     ['a "returned" entry with no reason', (r) => ({ ...r, history: [...(r.history as unknown[]), { action: 'returned', actorId: 'a', actorName: 'a', at }] })],
     ['a reason on a non-return entry', (r) => ({ ...r, history: [{ action: 'created', actorId: 'a', actorName: 'a', at, reason: 'x' }] })],
+    ['a Submitted plan with no submittedAt', (r) => ({ ...r, status: 'submitted', submittedAt: null, decidedAt: null })],
+    ['a Returned plan with no decidedAt', (r) => ({ ...r, decidedAt: null })],
+    ['a Draft with a submittedAt', (r) => ({ ...r, status: 'draft', history: (r.history as unknown[]).slice(0, 1), decidedAt: null })],
+    ['an Approved plan whose history ends in "returned"', (r) => ({ ...r, status: 'approved' })],
     ['an array', () => []],
     ['a string', () => 'plan'],
   ];

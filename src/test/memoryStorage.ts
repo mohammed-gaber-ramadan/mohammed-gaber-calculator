@@ -3,6 +3,8 @@ export class MemoryStorage implements Storage {
   private readonly items = new Map<string, string>();
   /** When true, setItem throws, as a full store does (QuotaExceededError). */
   failWrites = false;
+  /** When true, removeItem throws. */
+  failRemoves = false;
   writes = 0;
 
   get length(): number {
@@ -22,6 +24,7 @@ export class MemoryStorage implements Storage {
   }
 
   removeItem(key: string): void {
+    if (this.failRemoves) throw new DOMException('Removal refused.', 'InvalidStateError');
     this.writes += 1;
     this.items.delete(key);
   }

@@ -7,7 +7,9 @@ import {
   isUtcTimestamp,
   MAX_COURSES,
   type CourseInput,
+  type HistoryAction,
   type HistoryEntry,
+  type PlanStatus,
   type PlanInput,
   type PlanRecord,
 } from '../domain';
@@ -45,7 +47,15 @@ function parseEntry(value: unknown): HistoryEntry | null {
   return reason === undefined ? { action, actorId, actorName, at } : null;
 }
 
-const isOptionalTimestamp = (value: unknown): value is string | null => value === null || isUtcTimestamp(value);
+/** The history action each status must end with (A.4 #3). */
+const LAST_ACTIONS: Record<PlanStatus, readonly HistoryAction[]> = {
+  draft: ['created'],
+  submitted: ['submitted', 'resubmitted'],
+  approved: ['approved'],
+  returned: ['returned'],
+};
+
+const isOptionalTimestamp =(value: unknown): value is string | null => value === null || isUtcTimestamp(value);
 
 export function parsePlanRecord(value: unknown): PlanRecord | null {
   if (!isObject(value)) return null;
@@ -59,6 +69,12 @@ export function parsePlanRecord(value: unknown): PlanRecord | null {
   if (input === null || !Array.isArray(value.history) || value.history.length === 0) return null;
   const history = value.history.map(parseEntry);
   if (history.some((e) => e === null) || history[0]?.action !== 'created') return null;
+
+  // The fields must agree with each other, so later screens can rely on them.
+  const last = history.at(-1)?.action;
+  if (!LAST_ACTIONS[status].includes(last ?? 'created')) return null;
+  if ((submittedAt === null) !== (status === 'draft')) return null;
+  if ((decidedAt !== null) !== (status === 'approved' || status === 'returned')) return null;
 
   return {
     id,
