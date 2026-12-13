@@ -17,29 +17,46 @@ KnowledgeCity's buyers are L&D and HR teams in the Middle East and North Africa.
 
 ## Prerequisites
 
-- Node.js 22.22 or later (Node 24 works too). Node 20 is end of life, and the test tooling needs Node 22.
-- npm (comes with Node).
+- **Node.js 22.23.5**, the version verified in the slice 0 CI run. It includes npm 10.9.9.
+- **Only for the end-to-end tests:** Playwright's browsers. Download them once, after installing:
 
-## Install, start and test
+  ```bash
+  npx playwright install chromium firefox webkit
+  ```
+
+  On Linux, add `--with-deps` to install the system libraries the browsers need, as CI does.
+
+## Quick start
 
 ```bash
-npm install
-npm run dev            # start the app at http://localhost:5173
+npm ci
+npm run dev
 ```
+
+`npm ci` installs the exact versions in the committed `package-lock.json`. `npm run dev` starts the app at http://localhost:5173. If that port is busy, Vite uses the next free port and prints the URL.
+
+## Tests and checks
 
 | Command | What it does |
 |---|---|
 | `npm run lint` | ESLint, including the layer import rules; fails on any warning |
-| `npm run typecheck` | TypeScript in strict mode |
+| `npm run typecheck` | TypeScript in strict mode (`tsc --noEmit`) |
 | `npm test` | Vitest unit tests |
 | `npm run test:coverage` | Unit tests with coverage (domain layer must reach 90%) |
 | `npm run build` | Production build into `dist/` (adds the Content Security Policy) |
 | `npm run preview` | Serve the production build at http://localhost:4173 |
-| `npx playwright install chromium firefox webkit` | One-time download of the browsers for the end-to-end tests |
-| `npm run test:e2e` | Playwright end-to-end tests with axe, on the production build: Chromium, Firefox and WebKit at 1280 px, and Chromium at 360 px |
-| `npm run check` | All of the above in order, as CI runs them |
+| `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium, Firefox and WebKit at 1280 px, and Chromium at 360 px. Needs the Playwright browsers. |
+| `npm run check` | Runs `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e`, in that order, and stops at the first failure. Needs the Playwright browsers. |
 
-CI runs the same checks on every pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)), plus `npm audit --audit-level=high`.
+### Dependency audit
+
+CI runs the dependency audit as its own step. `npm run check` does not include it. To run it locally:
+
+```bash
+npm audit --audit-level=high
+```
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request, on Node 22 (22.23.5 in the slice 0 run). Its steps are: `npm ci`, lint, type check, unit tests with coverage, build, Playwright browser install, end-to-end tests, then the dependency audit.
 
 ## Live URL
 
