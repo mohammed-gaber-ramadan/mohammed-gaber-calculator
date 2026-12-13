@@ -17,3 +17,29 @@ export type StatusFilter = PlanStatus | 'all';
 export function filterByStatus(plans: readonly PlanRecord[], filter: StatusFilter): PlanRecord[] {
   return filter === 'all' ? [...plans] : plans.filter((plan) => plan.status === filter);
 }
+
+/** Compares two stored UTC timestamps (A.6 #6); a missing one sorts last. Ties fall back to the id. */
+function byTime(pick: (plan: PlanRecord) => string | null, direction: 1 | -1) {
+  return (a: PlanRecord, b: PlanRecord): number => {
+    const x = pick(a);
+    const y = pick(b);
+    if (x !== y) {
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return x < y ? -direction : direction;
+    }
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  };
+}
+
+/** S-15 #1: every Submitted plan, the oldest submission first. */
+export function awaitingDecision(plans: readonly PlanRecord[]): PlanRecord[] {
+  return plans.filter((plan) => plan.status === 'submitted').sort(byTime((plan) => plan.submittedAt, 1));
+}
+
+/** S-15 #3: every Approved and Returned plan, the most recent decision first, by the stored UTC `decidedAt`. */
+export function decidedPlans(plans: readonly PlanRecord[]): PlanRecord[] {
+  return plans
+    .filter((plan) => plan.status === 'approved' || plan.status === 'returned')
+    .sort(byTime((plan) => plan.decidedAt, -1));
+}

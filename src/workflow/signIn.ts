@@ -15,12 +15,13 @@ export function signIn(accounts: readonly DemoAccount[], email: string, password
 }
 
 /** The role-specific screens. A plan's own page is checked per plan instead (A.5 #6). */
-export type Screen = 'my-plans' | 'new-plan' | 'awaiting-decision';
+export type Screen = 'my-plans' | 'new-plan' | 'awaiting-decision' | 'decided';
 
 const SCREEN_ROLE: Record<Screen, Role> = {
   'my-plans': 'manager',
   'new-plan': 'manager',
   'awaiting-decision': 'approver',
+  decided: 'approver',
 };
 
 /** A.5 #8: the manager starts on their plan list, the Approver on "Awaiting decision". */

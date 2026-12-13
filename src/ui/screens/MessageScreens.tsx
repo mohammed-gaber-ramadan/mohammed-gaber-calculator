@@ -19,12 +19,6 @@ function Card({ heading, children }: { heading: string; children?: React.ReactNo
   );
 }
 
-/** A role's own screen. Slices 4 to 6 replace these with the real lists and editor. */
-export function PlaceholderScreen({ heading }: { heading: MessageKey }) {
-  const { t } = useLanguage();
-  return <Card heading={t(heading)} />;
-}
-
 export function MessageScreen({ message }: { message: MessageKey }) {
   const { t } = useLanguage();
   return <Card heading={t(message)} />;

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { Person, PlanRecord } from '../domain';
-import { canOpenScreen, startScreenOf, type Screen } from '../workflow';
+import { canOpenScreen, startScreenOf } from '../workflow';
 import { AppHeader } from './AppHeader';
 import { hrefOf, navigate, useRoute, type Route } from './routing';
 import { useLanguage } from './i18n/LanguageContext';
 import { setFlash } from './flash';
-import { NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
+import { ApprovalsScreen } from './screens/approvals/ApprovalsScreen';
+import { NoAccessScreen } from './screens/MessageScreens';
 import { MyPlansScreen } from './screens/plan-list/MyPlansScreen';
 import { PlanEditor } from './screens/plan-editor/PlanEditor';
 import { PlanScreen } from './screens/PlanScreen';
@@ -14,12 +15,6 @@ import { planService } from './services';
 import { LeavePromptProvider } from './unsaved/LeavePromptProvider';
 import { SignInScreen } from './screens/SignInScreen';
 import { useSession } from './session/SessionContext';
-
-const SCREEN_HEADINGS = {
-  'my-plans': 'myPlansHeading',
-  'new-plan': 'newPlanHeading',
-  'awaiting-decision': 'awaitingDecisionHeading',
-} as const satisfies Record<Screen, string>;
 
 export function App() {
   const { person } = useSession();
@@ -56,7 +51,7 @@ function SignedInScreen({ person, route }: { person: Person; route: Route }) {
   if (!canOpenScreen(person.role, screen)) return <NoAccessScreen person={person} />;
   if (screen === 'new-plan') return <NewPlanScreen person={person} />;
   if (screen === 'my-plans') return <MyPlansScreen person={person} />;
-  return <PlaceholderScreen heading={SCREEN_HEADINGS[screen]} />;
+  return <ApprovalsScreen key={screen} person={person} view={screen === 'decided' ? 'decided' : 'awaiting'} />;
 }
 
 /**

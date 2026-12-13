@@ -131,6 +131,31 @@ export const en = {
   periodLabel: 'Period',
   lastUpdatedLabel: 'Last updated',
   planListLabel: 'Your plans',
+
+  // Approver workflow (S-15 to S-19)
+  decidedHeading: 'Decided',
+  approvalListsLabel: 'Plan lists',
+  awaitingListLabel: 'Plans awaiting your decision',
+  decidedListLabel: 'Decided plans',
+  noPlansAwaiting: 'No plans are waiting for your decision.',
+  noPlansDecided: 'No plans have been decided yet.',
+  managerLabel: 'Manager',
+  budgetColumnLabel: 'Budget',
+  submittedOnLabel: 'Submitted on',
+  decidedOnLabel: 'Decided on',
+  overBudgetByPercent: 'Over budget by {percent}',
+  decisionHeading: 'Decision',
+  approve: 'Approve',
+  approveConfirm: 'Approve this plan? This cannot be undone.',
+  planApproved: 'Plan approved',
+  returnPlan: 'Return',
+  returnPanelHeading: 'Return to the manager',
+  returnReasonLabel: 'Reason for returning',
+  reasonCounter: '{count} / {max}',
+  confirmReturn: 'Return plan',
+  planReturned: 'Plan returned to the manager',
+  noLongerWaiting: 'This plan is no longer waiting for a decision.',
+  decisionFailed: 'Your decision could not be saved. Try again.',
 };
 
 export type Messages = Record<keyof typeof en, string>;

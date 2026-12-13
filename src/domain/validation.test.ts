@@ -12,6 +12,7 @@ import {
   isCalendarDate,
   validatePlanName,
   validateReturnReason,
+  trimmedLength,
   validateTeamSize,
 } from './validation';
 
@@ -147,6 +148,13 @@ describe('A.3 text fields (length in code points after trimming)', () => {
     expect(validateReturnReason('          ')).toEqual({ status: 'empty', error: { code: 'reasonLength' } });
     expect(validateReturnReason('r'.repeat(500)).status).toBe('valid');
     expect(validateReturnReason('r'.repeat(501))).toEqual(invalid({ code: 'reasonLength' }));
+  });
+
+  it('S-18 #1, A.3 #7: the reason counter counts code points after trimming', () => {
+    expect(trimmedLength('')).toBe(0);
+    expect(trimmedLength('   ')).toBe(0);
+    expect(trimmedLength('  abc  ')).toBe(3);
+    expect(trimmedLength('مرحبا😀')).toBe(6);
   });
 
   it('S-10 #3: line breaks inside a reason are kept', () => {
