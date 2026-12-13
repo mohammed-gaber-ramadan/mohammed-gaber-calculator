@@ -85,6 +85,10 @@
   --focus-ring-width: 3px;
   --size-touch-target: 44px;
   --content-max-width: 72rem;
+  --size-icon: 1.25rem;
+  --size-results-column: 22rem;
+  /* Height of the plan editor's bottom summary bar below 768 px; the page keeps this much room below its content. */
+  --size-summary-bar: 6rem;
 }
 
 :root[lang='ar'] {

@@ -241,3 +241,279 @@ a:hover {
   unicode-bidi: isolate;
   text-align: start;
 }
+
+/* Utilities */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  flex: none;
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+}
+
+/* Numbers and amounts never break inside a value. */
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fields: selects and messages (A.3 #2) */
+.field select {
+  inline-size: 100%;
+  min-block-size: var(--size-touch-target);
+  padding-inline: var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.field input[dir='ltr'] {
+  text-align: start;
+}
+
+.field__message {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Plan editor (S-1 to S-5) */
+.plan-editor__heading {
+  margin-block: 0 var(--space-6);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.plan-editor__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.plan-editor__form {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.plan-editor__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.plan-editor__courses {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.plan-editor__add {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.button:disabled {
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-subtle);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Below 768 px each course is a card with its fields stacked (GR-2 #2). */
+.course-row {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+}
+
+.course-row__legend {
+  padding-inline: var(--space-1);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.course-row__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.course-row__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.card .course-row__cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.course-row__cost-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.course-row__cost .figure {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Results */
+.results h2 {
+  scroll-margin-block-start: var(--space-4);
+}
+
+.card .results__notice {
+  margin-block-end: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.results__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.results__row {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-divider);
+}
+
+.results__row dt {
+  font-size: var(--font-size-sm);
+}
+
+.results__row dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+/* S-5 #1: the over-budget warning has an icon and text as well as colour. */
+.card .warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+  background-color: var(--color-danger-surface);
+  border-inline-start: var(--focus-ring-width) solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+
+/* Summary bar: below 768 px only (GR-2 #2). */
+.summary-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--size-summary-bar);
+  max-block-size: var(--size-summary-bar);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-surface);
+  border-block-start: var(--border-width) solid var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.summary-bar__figures {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.summary-bar__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.summary-bar__marker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+}
+
+.summary-bar__total {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.summary-bar .button {
+  flex: none;
+}
+
+@media (max-width: 47.99rem) {
+  /* Room for the summary bar, so the last field can scroll clear of it, and focus is never hidden behind it. */
+  :root:has(.summary-bar) {
+    scroll-padding-block-end: var(--size-summary-bar);
+  }
+
+  .plan-editor {
+    padding-block-end: calc(var(--size-summary-bar) + var(--space-8));
+  }
+
+  .card {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+@media (min-width: 48rem) {
+  .summary-bar {
+    display: none;
+  }
+
+  .plan-editor__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course-row__fields {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 60rem) {
+  .plan-editor__layout {
+    grid-template-columns: minmax(0, 1fr) var(--size-results-column);
+  }
+
+  .results {
+    position: sticky;
+    inset-block-start: var(--space-4);
+  }
+}

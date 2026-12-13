@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The first lint loads ESLint and every plugin; under a full parallel run that can exceed
+// Vitest's 5 s default, so this file gets more time.
+vi.setConfig({ testTimeout: 30_000 });
 
 // Lints source text as if it lived at the given path, so each layer's rules apply.
 // Type-aware rules are switched off here: the files do not exist on disk.

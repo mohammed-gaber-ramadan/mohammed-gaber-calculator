@@ -1,0 +1,273 @@
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  CURRENCIES,
+  evaluatePlan,
+  isCurrency,
+  MAX_COURSES,
+  type FieldState,
+  type PlanInput,
+} from '../../../domain';
+import { fieldMessage, type TextField } from '../../fieldMessages';
+import { formatAmount, formatPercent } from '../../format';
+import { fillText } from '../../i18n/fill';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { CourseRow } from './CourseRow';
+import { courseFieldId, editorReducer, initialEditorState, type FieldId, type PlanFieldId } from './editorState';
+import { Field } from './Field';
+import { ResultsPanel } from './ResultsPanel';
+import { SummaryBar } from './SummaryBar';
+
+interface PlanEditorProps {
+  heading: string;
+  /** The plan to start from; a new plan when left out. Slice 5 passes a saved plan. */
+  initial?: PlanInput;
+}
+
+/** How long typing must pause before a budget change is announced (S-5 #6). */
+export const ANNOUNCE_DELAY_MS = 500;
+
+/** Where keyboard focus goes after a course is added or removed (S-2 #2). */
+type FocusTarget = { kind: 'field'; field: FieldId } | { kind: 'add' } | null;
+
+/** The plan editor: every field, with every figure updated as the user types (S-1 to S-5). */
+export function PlanEditor({ heading, initial }: PlanEditorProps) {
+  const { t, language } = useLanguage();
+  const [state, dispatch] = useReducer(editorReducer, initial, initialEditorState);
+  const evaluation = useMemo(() => evaluatePlan(state.input), [state.input]);
+  const { fields, figures } = evaluation;
+  const { input, shown } = state;
+
+  const baseId = useId();
+  const domId = (field: FieldId) => `${baseId}${field}`;
+  const headingId = `${baseId}heading`;
+  const resultsHeadingId = `${baseId}results`;
+  const addButton = useRef<HTMLButtonElement>(null);
+
+  // Set by a click handler, applied once the new rows are on screen.
+  const pendingFocus = useRef<FocusTarget>(null);
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (target === null) return;
+    pendingFocus.current = null;
+    if (target.kind === 'add') addButton.current?.focus();
+    else document.getElementById(`${baseId}${target.field}`)?.focus();
+  });
+
+  const messageOf = (field: PlanFieldId, fieldState: FieldState<unknown>, textField?: TextField) =>
+    fieldState.status === 'valid' || !shown.has(field) ? null : fieldMessage(fieldState.error, t, language, textField);
+
+  // S-5 #6: the status region changes only when the plan goes over or back within budget, and only
+  // once typing pauses, so passing through a state mid-number (a budget of 4 on the way to 40,000)
+  // is not announced. A screen reader then announces each change once. While figures show "—", nothing changes.
+  const overspend = figures.budget?.overspend ?? null;
+  const over = figures.budget === null ? null : overspend !== null;
+  const overText = overspend
+    ? fillText(t('overBudget'), {
+        amount: formatAmount(overspend.amount, input.currency, language),
+        percent: formatPercent(overspend.percent, language),
+      })
+    : '';
+  const [announcement, setAnnouncement] = useState('');
+  const announcedOver = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (over === null) return;
+    const timer = setTimeout(() => {
+      if (over === announcedOver.current) return;
+      const previous = announcedOver.current;
+      announcedOver.current = over;
+      if (over) setAnnouncement(overText);
+      else if (previous !== null) setAnnouncement(t('withinBudgetAnnouncement'));
+    }, ANNOUNCE_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [over, overText, t]);
+
+  // A.3 #3: figures that show "—" because a field used in a calculation holds an invalid value.
+  const calculationStates: FieldState<unknown>[] = [
+    fields.teamSize,
+    fields.budget,
+    ...fields.courses.flatMap((c) => [c.costPerLearner, c.learners]),
+  ];
+  const notice = calculationStates.some((s) => s.status === 'invalid')
+    ? t('resultsFixFields')
+    : figures.totalCost === null
+      ? t('resultsEnterValues')
+      : null;
+
+  const atMaximum = input.courses.length >= MAX_COURSES;
+  const teamSize = fields.teamSize.status === 'valid' ? fields.teamSize.value : null;
+
+  return (
+    <main className="app-main plan-editor">
+      <h1 id={headingId} tabIndex={-1} className="plan-editor__heading">
+        {heading}
+      </h1>
+      <div className="plan-editor__layout">
+        <form
+          className="plan-editor__form"
+          aria-labelledby={headingId}
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <section className="card" aria-labelledby={`${baseId}details`}>
+            <h2 id={`${baseId}details`}>{t('planDetailsHeading')}</h2>
+            <div className="plan-editor__details">
+              <Field
+                id={domId('name')}
+                label={t('planNameLabel')}
+                kind="text"
+                value={input.name}
+                message={messageOf('name', fields.name, 'planName')}
+                onChange={(value) => {
+                  dispatch({ type: 'setPlanField', field: 'name', value });
+                }}
+                onBlur={() => {
+                  dispatch({ type: 'leaveField', field: 'name' });
+                }}
+              />
+              <Field
+                id={domId('period')}
+                label={t('periodLabel')}
+                kind="text"
+                value={input.period}
+                message={messageOf('period', fields.period, 'period')}
+                onChange={(value) => {
+                  dispatch({ type: 'setPlanField', field: 'period', value });
+                }}
+                onBlur={() => {
+                  dispatch({ type: 'leaveField', field: 'period' });
+                }}
+              />
+              <div className="field">
+                <label htmlFor={`${baseId}currency`}>{t('currencyLabel')}</label>
+                <select
+                  id={`${baseId}currency`}
+                  value={input.currency}
+                  onChange={(event) => {
+                    if (isCurrency(event.target.value)) dispatch({ type: 'setCurrency', currency: event.target.value });
+                  }}
+                >
+                  {CURRENCIES.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Field
+                id={domId('teamSize')}
+                label={t('teamSizeLabel')}
+                kind="whole"
+                value={input.teamSize}
+                message={messageOf('teamSize', fields.teamSize)}
+                onChange={(value) => {
+                  dispatch({ type: 'setPlanField', field: 'teamSize', value });
+                }}
+                onBlur={() => {
+                  dispatch({ type: 'leaveField', field: 'teamSize' });
+                }}
+              />
+              <Field
+                id={domId('budget')}
+                label={fillText(t('budgetLabel'), { currency: input.currency })}
+                kind="amount"
+                value={input.budget}
+                message={messageOf('budget', fields.budget)}
+                onChange={(value) => {
+                  dispatch({ type: 'setPlanField', field: 'budget', value });
+                }}
+                onBlur={() => {
+                  dispatch({ type: 'leaveField', field: 'budget' });
+                }}
+              />
+            </div>
+          </section>
+
+          <section className="card" aria-labelledby={`${baseId}courses`}>
+            <h2 id={`${baseId}courses`}>{t('coursesHeading')}</h2>
+            <div className="plan-editor__courses">
+              {state.courseKeys.map((key, index) => {
+                const course = input.courses[index];
+                const courseFields = fields.courses[index];
+                if (!course || !courseFields) return null;
+                return (
+                  <CourseRow
+                    key={key}
+                    courseKey={key}
+                    number={index + 1}
+                    course={course}
+                    fields={courseFields}
+                    cost={figures.courseCosts[index] ?? null}
+                    currency={input.currency}
+                    canRemove={input.courses.length > 1}
+                    shown={shown}
+                    domId={domId}
+                    onChange={(field, value) => {
+                      dispatch({ type: 'setCourseField', key, field, value });
+                    }}
+                    onLeave={(field) => {
+                      dispatch({ type: 'leaveField', field });
+                    }}
+                    onRemove={() => {
+                      const nextKey = state.courseKeys[index + 1];
+                      dispatch({ type: 'removeCourse', key });
+                      pendingFocus.current =
+                        nextKey === undefined ? { kind: 'add' } : { kind: 'field', field: courseFieldId(nextKey, 'name') };
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <div className="plan-editor__add">
+              {/* S-2 #5: at 50 courses the add control is disabled and says why. */}
+              <button
+                ref={addButton}
+                type="button"
+                className="button button--secondary"
+                disabled={atMaximum}
+                aria-describedby={atMaximum ? `${baseId}max-courses` : undefined}
+                onClick={() => {
+                  pendingFocus.current = { kind: 'field', field: courseFieldId(state.nextKey, 'name') };
+                  dispatch({ type: 'addCourse' });
+                }}
+              >
+                {t('addCourse')}
+              </button>
+              {atMaximum && (
+                <p id={`${baseId}max-courses`} className="field__message">
+                  {fieldMessage({ code: 'tooManyCourses' }, t, language)}
+                </p>
+              )}
+            </div>
+          </section>
+        </form>
+
+        <ResultsPanel
+          headingId={resultsHeadingId}
+          figures={figures}
+          teamSize={teamSize}
+          currency={input.currency}
+          notice={notice}
+        />
+      </div>
+
+      <SummaryBar
+        totalCost={figures.totalCost}
+        overBudget={over === true}
+        currency={input.currency}
+        onSeeResults={() => {
+          const results = document.getElementById(resultsHeadingId);
+          results?.scrollIntoView({ block: 'start' });
+          results?.focus();
+        }}
+      />
+
+      <p className="visually-hidden" role="status" data-testid="budget-announcement">
+        {announcement}
+      </p>
+    </main>
+  );
+}

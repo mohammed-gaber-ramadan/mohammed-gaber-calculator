@@ -3,7 +3,9 @@ import type { Person } from '../domain';
 import { canOpenScreen, startScreenOf, type Screen } from '../workflow';
 import { AppHeader } from './AppHeader';
 import { hrefOf, navigate, useRoute, type Route } from './routing';
-import { NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
+import { useLanguage } from './i18n/LanguageContext';
+import { MyPlansPlaceholder, NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
+import { PlanEditor } from './screens/plan-editor/PlanEditor';
 import { PlanScreen } from './screens/PlanScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { useSession } from './session/SessionContext';
@@ -47,5 +49,13 @@ function SignedInScreen({ person, route }: { person: Person; route: Route }) {
   if (route.kind === 'plan') return <PlanScreen key={`${person.id}:${route.id}`} person={person} id={route.id} />;
   const screen = route.kind === 'screen' ? route.screen : startScreenOf(person.role);
   if (!canOpenScreen(person.role, screen)) return <NoAccessScreen person={person} />;
+  if (screen === 'new-plan') return <NewPlanScreen />;
+  if (screen === 'my-plans') return <MyPlansPlaceholder />;
   return <PlaceholderScreen heading={SCREEN_HEADINGS[screen]} />;
+}
+
+/** S-1 to S-5: a new plan in the editor. Saving comes in slice 5. */
+function NewPlanScreen() {
+  const { t } = useLanguage();
+  return <PlanEditor heading={t('newPlanHeading')} />;
 }
