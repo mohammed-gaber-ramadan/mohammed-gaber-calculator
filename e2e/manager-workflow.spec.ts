@@ -284,16 +284,13 @@ for (const language of ['en', 'ar'] as const) {
       await expect(heading(page)).toHaveText(t.myPlansHeading);
 
       // The arrow points back in the reading direction (S-13 #5).
-      const transform = await page.evaluate(() => {
-        location.hash = '#/plans/new';
-        return new Promise<string>((resolve) => {
-          requestAnimationFrame(() => {
-            const icon = document.querySelector('.back-link .icon--mirror');
-            resolve(icon ? getComputedStyle(icon).transform : 'missing');
-          });
-        });
-      });
-      expect(transform).toBe(language === 'ar' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none');
+      // Wait for the icon to be on screen, rather than reading it one frame after the hash change.
+      await page.goto('/#/plans/new');
+      const icon = page.locator('.back-link .icon--mirror');
+      await expect(icon).toBeVisible();
+      expect(await icon.evaluate((element) => getComputedStyle(element).transform)).toBe(
+        language === 'ar' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none',
+      );
     });
 
     test('S-6 #7: every saved plan, in any status, has "Back to my plans"; an edited plan asks first', async ({ page }) => {

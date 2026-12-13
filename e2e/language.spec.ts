@@ -52,6 +52,8 @@ test.describe('L&D Manager in Arabic (S-13)', () => {
   test('S-13 #1, S-14 #4: the list, editor, plan views, statuses, history, dates and guide are all in Arabic, right to left', async ({
     page,
   }) => {
+    // Many screens, each with axe: slow on WebKit.
+    test.slow();
     await page.goto('/#/sign-in');
     await checkArabic(page);
     await signIn(page, ar, LAYLA, ar.myPlansHeading);
@@ -155,6 +157,7 @@ test.describe('Finance/HR Approver in Arabic (S-21)', () => {
   test.use({ locale: 'ar-EG' });
 
   test('S-21 #1: the lists, plan view, history, return panel and messages are all in Arabic, right to left', async ({ page }) => {
+    test.slow();
     await page.goto('/#/sign-in');
     await signIn(page, ar, OMAR, ar.awaitingDecisionHeading);
     await expect(page.getByTestId('approval-row').first()).toBeVisible();
