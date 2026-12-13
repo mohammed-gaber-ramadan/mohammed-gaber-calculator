@@ -93,7 +93,7 @@ README.md must always cover:
 
 - what the app is and who it is for;
 - why this calculator was chosen;
-- prerequisites (Node 20 or later);
+- prerequisites (Node 22.22 or later; Node 20 is end of life and the test tooling needs 22);
 - the exact install, start and test commands;
 - the live URL, once deployed;
 - the AI tool and model used: Claude Code, Opus 5.5;
@@ -107,6 +107,30 @@ Update it in every PR that changes any of these.
 
 Auto-compact is disabled for this project (`DISABLE_AUTO_COMPACT=1` in `.claude/settings.local.json`), so the transcript of each session is kept whole and exported by hand.
 
-- **Session boundary:** before the user runs `/clear` or exits, remind them to run the built-in `/export` command into `transcripts/session-NN.md`, where NN is the next unused two-digit number in `transcripts/`.
+The project is worked in the Claude desktop app (Code tab), where the terminal's `/export` command is not available. Export works like this instead:
+
+The brief requires the transcript to be submitted as exported, with nothing changed except removing secrets. So every session keeps two files:
+
+- **`transcripts/session-NN-original.<ext>`: the source of record.** This is the untouched conversation file from the app's Export zip (today `transcript.jsonl`, so `session-NN-original.jsonl`).
+  - Before copying it, scan it for passwords, keys and tokens, and for the user's email address, including its domain on its own. Replace each one with a marker such as `[email removed]` or `[email domain removed]`, check that every line is still valid JSON, and tell the user what was removed. Change nothing else.
+  - Never include `metadata.json` or the rest of the zip.
+- **`transcripts/session-NN.md`: a readable copy** converted by Claude. Its first line is:
+  > Readable copy converted by Claude Code. The original export, transcripts/session-NN-original.<ext>, is the source of record.
+
+  It contains:
+  - user messages and Claude's replies in full;
+  - one line per tool call;
+  - no tool output and no internal reasoning;
+  - `<system-reminder>` blocks removed;
+  - UTC times.
+
+How to export:
+
+1. Export the session with the app's **Export**: the session menu, or Claude's `export_transcript` tool with `"self"`. It writes a zip to the Downloads folder.
+2. Unzip it into the scratchpad, never into the repository.
+3. Create both files from it.
+4. If a later export of the same session is made, refresh both files from it.
+
+- **Session boundary:** before the user runs `/clear` or exits, remind them to export this session, or offer to do it, into `transcripts/session-NN.md`, where NN is the next unused two-digit number in `transcripts/`.
 - **Manual compact:** before the user runs `/compact`, remind them to export a separate checkpoint first, to a fresh filename that does not overwrite any existing file, e.g. `transcripts/session-NN-checkpoint-MM.md`.
 - Check `transcripts/` for existing files when suggesting a filename; never suggest one that already exists.
