@@ -31,9 +31,12 @@ const SECRET_PATTERNS: [string, RegExp][] = [
 ];
 
 describe('repository checks', () => {
-  it('GR-3 #3: the repository holds no image, icon, video or font file, so no KnowledgeCity asset', () => {
-    const assets = tracked.filter((path) =>
-      /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|mp4|webm|woff2?|ttf|otf|eot)$/i.test(path),
+  it('GR-3 #3: the only images are screenshots of this app in docs/screenshots/, so there is no KnowledgeCity asset', () => {
+    // docs/screenshots/ holds PNG screenshots of this app for the README, made by scripts/capture-screenshots.mjs.
+    const assets = tracked.filter(
+      (path) =>
+        /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|mp4|webm|woff2?|ttf|otf|eot)$/i.test(path) &&
+        !/^docs\/screenshots\/[a-z0-9-]+\.png$/.test(path),
     );
     // Fonts come from the @fontsource npm packages (Inter, IBM Plex Sans Arabic), not from the repository.
     expect(assets).toEqual([]);

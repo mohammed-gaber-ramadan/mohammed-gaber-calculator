@@ -54,6 +54,9 @@ export default tseslint.config(
       globals: { ...globals.browser, ...globals.node },
     },
   },
+  // Plain JavaScript helper scripts (scripts/*.mjs) are outside the TypeScript project, so they get the
+  // JavaScript rules without the type-aware ones.
+  { files: ['scripts/**/*.mjs'], ...tseslint.configs.disableTypeChecked },
   {
     files: ['**/*.{ts,tsx}'],
     ...react.configs.flat.recommended,
