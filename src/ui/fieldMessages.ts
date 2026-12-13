@@ -14,17 +14,17 @@ import type { MessageKey } from './i18n/en';
 import type { Language } from './i18n/language';
 
 /** Which text field a "required" or "too long" error belongs to. */
-export type TextField = 'planName' | 'period' | 'courseName';
+export type TextField = 'planName' | 'periodStart' | 'periodEnd' | 'courseName';
 
 const REQUIRED: Record<TextField, MessageKey> = {
   planName: 'errorPlanNameRequired',
-  period: 'errorPeriodRequired',
+  periodStart: 'errorPeriodStartRequired',
+  periodEnd: 'errorPeriodEndRequired',
   courseName: 'errorCourseNameRequired',
 };
 
-const TOO_LONG: Record<TextField, MessageKey> = {
+const TOO_LONG: Partial<Record<TextField, MessageKey>> = {
   planName: 'errorPlanNameTooLong',
-  period: 'errorPeriodTooLong',
   courseName: 'errorCourseNameTooLong',
 };
 
@@ -41,7 +41,7 @@ export function fieldMessage(
     case 'required':
       return t(REQUIRED[textField]);
     case 'tooLong':
-      return fillText(t(TOO_LONG[textField]), { max: count(error.max) });
+      return fillText(t(TOO_LONG[textField] ?? 'errorPlanNameTooLong'), { max: count(error.max) });
     case 'teamSizeRange':
       return fillText(t('errorTeamSize'), { max: count(TEAM_SIZE_MAX) });
     case 'costRange':
@@ -54,6 +54,10 @@ export function fieldMessage(
       return fillText(t('errorDecimals'), { places: count(error.places), currency: error.currency });
     case 'reasonLength':
       return fillText(t('errorReason'), { min: count(RETURN_REASON_MIN), max: count(RETURN_REASON_MAX) });
+    case 'invalidDate':
+      return t('errorInvalidDate');
+    case 'endBeforeStart':
+      return t('errorEndBeforeStart');
     case 'tooFewCourses':
       return t('errorTooFewCourses');
     case 'tooManyCourses':

@@ -10,7 +10,7 @@ import {
   type PlanInput,
 } from '../../../domain';
 import { fieldMessage, type TextField } from '../../fieldMessages';
-import { formatAmount, formatPercent } from '../../format';
+import { currencyName, formatAmount, formatPercent, formatPeriod } from '../../format';
 import { fillText } from '../../i18n/fill';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CourseRow } from './CourseRow';
@@ -149,34 +149,53 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
                   dispatch({ type: 'leaveField', field: 'name' });
                 }}
               />
-              <Field
-                id={domId('period')}
-                label={t('periodLabel')}
-                kind="text"
-                value={input.period}
-                message={messageOf('period', fields.period, 'period')}
-                onChange={(value) => {
-                  dispatch({ type: 'setPlanField', field: 'period', value });
-                }}
-                onBlur={() => {
-                  dispatch({ type: 'leaveField', field: 'period' });
-                }}
-              />
+              {/* A.3: the period is a start and an end date, shown below as a range in the interface language. */}
+              <fieldset className="period" aria-describedby={`${baseId}period-summary`}>
+                <legend className="period__legend">{t('periodLegend')}</legend>
+                <div className="period__dates">
+                  {(['periodStart', 'periodEnd'] as const).map((field) => (
+                    <Field
+                      key={field}
+                      id={domId(field)}
+                      label={t(field === 'periodStart' ? 'periodStartLabel' : 'periodEndLabel')}
+                      kind="date"
+                      value={input[field]}
+                      message={messageOf(field, fields[field], field)}
+                      onChange={(value) => {
+                        dispatch({ type: 'setPlanField', field, value });
+                      }}
+                      onBlur={() => {
+                        dispatch({ type: 'leaveField', field });
+                      }}
+                    />
+                  ))}
+                </div>
+                <p id={`${baseId}period-summary`} className="period__summary" data-testid="period-summary">
+                  {fields.periodStart.status === 'valid' && fields.periodEnd.status === 'valid' ? (
+                    <bdi>{formatPeriod(fields.periodStart.value, fields.periodEnd.value, language)}</bdi>
+                  ) : (
+                    t('periodHint')
+                  )}
+                </p>
+              </fieldset>
               <div className="field">
                 <label htmlFor={`${baseId}currency`}>{t('currencyLabel')}</label>
-                <select
-                  id={`${baseId}currency`}
-                  value={input.currency}
-                  onChange={(event) => {
-                    if (isCurrency(event.target.value)) dispatch({ type: 'setCurrency', currency: event.target.value });
-                  }}
-                >
-                  {CURRENCIES.map((code) => (
-                    <option key={code} value={code}>
-                      {code}
-                    </option>
-                  ))}
-                </select>
+                {/* A native select for keyboard and screen-reader support, with its own arrow (CSS). */}
+                <div className="select">
+                  <select
+                    id={`${baseId}currency`}
+                    value={input.currency}
+                    onChange={(event) => {
+                      if (isCurrency(event.target.value)) dispatch({ type: 'setCurrency', currency: event.target.value });
+                    }}
+                  >
+                    {CURRENCIES.map((code) => (
+                      <option key={code} value={code}>
+                        {fillText(t('currencyOption'), { code, name: currencyName(code, language) })}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <Field
                 id={domId('teamSize')}

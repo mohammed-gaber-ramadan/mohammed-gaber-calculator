@@ -68,6 +68,12 @@ for (const language of ['en', 'ar'] as const) {
       await locator.press('Tab');
     }
 
+    /** Picks a date and leaves the field. In Chromium, Tab moves between a date's parts, so blur instead. */
+    async function enterDate(locator: Locator, value: string) {
+      await locator.fill(value);
+      await locator.blur();
+    }
+
     async function typePlanE(page: Page, { leave = true } = {}) {
       const put = leave ? enter : (locator: Locator, value: string) => locator.fill(value);
       await put(teamSize(page), PLAN_E.teamSize);
@@ -557,6 +563,93 @@ for (const language of ['en', 'ar'] as const) {
       });
       console.log(`GR-5 #1: figures updated in ${elapsed.toFixed(1)} ms (limit ${UPDATE_LIMIT_MS} ms)`);
       expect(elapsed).toBeLessThan(UPDATE_LIMIT_MS);
+    });
+
+    // ---------- Found in manual testing ----------
+
+    test('A.3, S-6 #6: the period is a start and an end date, shown as a range; an end before the start is refused', async ({
+      page,
+    }) => {
+      const start = field(page, t.periodStartLabel);
+      const end = field(page, t.periodEndLabel);
+      const summary = page.getByTestId('period-summary');
+      await expect(start).toHaveAttribute('type', 'date');
+      await expect(summary).toHaveText(t.periodHint);
+
+      await enterDate(start, '2027-01-01');
+      await enterDate(end, '2027-03-31');
+      await expectNoMessage(end);
+      const range = await page.evaluate(
+        (lang) =>
+          new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).formatRange(new Date('2027-01-01T00:00:00Z'), new Date('2027-03-31T00:00:00Z')),
+        language,
+      );
+      await expect(summary).toHaveText(range);
+      expect(await summary.textContent()).not.toMatch(ARABIC_INDIC);
+
+      await enterDate(end, '2026-12-31');
+      await expectMessage(end, t.errorEndBeforeStart);
+      await expect(summary).toHaveText(t.periodHint);
+      await checkScreen(page);
+      // Moving the start date back clears the end date's message at once.
+      await start.fill('2026-12-01');
+      await expectNoMessage(end);
+    });
+
+    test('Manual testing: cost per learner lines up with the other course fields when its label wraps', async ({ page }) => {
+      if ((page.viewportSize()?.width ?? 0) < 768) {
+        // Below 768 px the fields are stacked (GR-2 #2); there is no row to line up.
+        return;
+      }
+      await addCourse(page).click();
+      for (const n of [1, 2]) {
+        const tops = await Promise.all(
+          [courseName(page, n), cost(page, n), learners(page, n)].map(async (input) => (await input.boundingBox())?.y ?? NaN),
+        );
+        const [first = NaN, ...rest] = tops;
+        for (const top of rest) expect(Math.abs(top - first)).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test('Manual testing, GR-2 #3: each course has a title and a compact 44 × 44 icon button to remove it', async ({ page }) => {
+      await addCourse(page).click();
+      const remove = course(page, 2).getByRole('button', { name: fill(t.removeCourse, { number: '2' }), exact: true });
+      await expect(remove).toBeVisible();
+      await expect(remove).toHaveText('');
+      const box = await remove.boundingBox();
+      expect(box && box.width >= 44 && box.height >= 44 && box.width <= 48).toBe(true);
+      // The title sits inside its card, above the fields.
+      const title = course(page, 2).locator('legend');
+      const [titleBox, cardBox, nameBox] = await Promise.all([
+        title.boundingBox(),
+        course(page, 2).boundingBox(),
+        courseName(page, 2).boundingBox(),
+      ]);
+      expect(titleBox && cardBox && nameBox && titleBox.y >= cardBox.y && titleBox.y < nameBox.y).toBe(true);
+      await remove.click();
+      await expect(page.getByTestId('course-row')).toHaveCount(1);
+      await checkScreen(page);
+    });
+
+    test('Manual testing: the currency list names each currency and draws its own arrow', async ({ page }) => {
+      const select = currency(page);
+      expect(await select.evaluate((element) => getComputedStyle(element).appearance)).toBe('none');
+      const arrow = await select.evaluate(
+        (element) => getComputedStyle(element.parentElement ?? element, '::after').content,
+      );
+      expect(arrow).not.toBe('none');
+      const names = await page.evaluate(
+        (lang) => new Intl.DisplayNames([lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'], { type: 'currency' }).of('KWD') ?? '',
+        language,
+      );
+      await expect(select.locator('option[value="KWD"]')).toHaveText(fill(t.currencyOption, { code: 'KWD', name: names }));
+      await select.selectOption('KWD');
+      await expect(cost(page, 1, 'KWD')).toBeVisible();
     });
 
     // ---------- Language and layout ----------

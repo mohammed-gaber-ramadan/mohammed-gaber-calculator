@@ -4,7 +4,7 @@
 import { MAX_COURSES, newPlanInput, type CourseInput, type Currency, type PlanInput } from '../../../domain';
 import { formatInputNumber } from '../../format';
 
-export type PlanFieldId = 'name' | 'period' | 'teamSize' | 'budget';
+export type PlanFieldId = 'name' | 'periodStart' | 'periodEnd' | 'teamSize' | 'budget';
 export type CourseFieldId = keyof CourseInput;
 export type FieldId = PlanFieldId | `course-${number}-${CourseFieldId}`;
 
@@ -71,9 +71,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         edited: withAdded(state.edited, [action.field]),
       };
       // S-1 #11: a new team size shows the learners message on every course that has learners.
-      return action.field === 'teamSize'
-        ? { ...next, shown: withAdded(state.shown, dependentsWithValues(state, 'learners')) }
-        : next;
+      if (action.field === 'teamSize') {
+        return { ...next, shown: withAdded(state.shown, dependentsWithValues(state, 'learners')) };
+      }
+      // A.3: a new start date checks an end date already chosen.
+      if (action.field === 'periodStart' && hasValue(state.input.periodEnd)) {
+        return { ...next, shown: withAdded(state.shown, ['periodEnd']) };
+      }
+      return next;
     }
     case 'setCurrency': {
       // S-1 #13: amounts already entered are checked against the new currency's decimal places at once.

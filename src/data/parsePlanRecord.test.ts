@@ -22,6 +22,8 @@ describe('GR-6 #5: parsePlanRecord rejects every malformed shape', () => {
     ['a bad submittedAt', (r) => ({ ...r, submittedAt: 'soon' })],
     ['a missing decidedAt', (r) => ({ ...r, decidedAt: undefined })],
     ['input that is not an object', (r) => ({ ...r, input: 'plan' })],
+    ['a numeric start date', (r) => ({ ...r, input: { ...planE(), periodStart: 20270101 } })],
+    ['no period at all', (r) => ({ ...r, input: { ...planE(), periodStart: undefined, periodEnd: undefined } })],
     ['a numeric team size', (r) => ({ ...r, input: { ...planE(), teamSize: 25 } })],
     ['a numeric currency', (r) => ({ ...r, input: { ...planE(), currency: 1 } })],
     ['courses that are not a list', (r) => ({ ...r, input: { ...planE(), courses: {} } })],
@@ -45,6 +47,14 @@ describe('GR-6 #5: parsePlanRecord rejects every malformed shape', () => {
 
   it.each(cases)('GR-6 #5: rejects %s', (_name, mutate) => {
     expect(parsePlanRecord(mutate(good()))).toBeNull();
+  });
+
+  it('reads a plan saved with the old `period` text, with empty period dates', () => {
+    const legacyInput: Record<string, unknown> = { ...planE(), period: 'Q1 2027' };
+    delete legacyInput.periodStart;
+    delete legacyInput.periodEnd;
+    const value = { ...good(), input: legacyInput };
+    expect(parsePlanRecord(value)?.input).toEqual({ ...planE(), periodStart: '', periodEnd: '' });
   });
 
   it('accepts 0 courses in a draft and keeps each text exactly', () => {

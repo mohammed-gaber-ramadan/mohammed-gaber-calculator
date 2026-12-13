@@ -9,7 +9,8 @@ import {
   validateCourseCount,
   validateCourseName,
   validateLearners,
-  validatePeriod,
+  validatePeriodEnd,
+  validatePeriodStart,
   validatePlanName,
   validateTeamSize,
   type FieldError,
@@ -25,7 +26,9 @@ export interface CourseInput {
 /** The raw text of every field, exactly as typed. */
 export interface PlanInput {
   name: string;
-  period: string;
+  /** ISO 8601 calendar dates, e.g. "2027-01-01", or '' (A.3). */
+  periodStart: string;
+  periodEnd: string;
   currency: Currency;
   teamSize: string;
   budget: string;
@@ -40,7 +43,8 @@ export interface CourseFields {
 
 export interface PlanFields {
   name: FieldState<string>;
-  period: FieldState<string>;
+  periodStart: FieldState<string>;
+  periodEnd: FieldState<string>;
   teamSize: FieldState<bigint>;
   budget: FieldState<bigint>;
   courses: CourseFields[];
@@ -68,7 +72,8 @@ export interface PlanEvaluation {
 export function newPlanInput(): PlanInput {
   return {
     name: '',
-    period: '',
+    periodStart: '',
+    periodEnd: '',
     currency: DEFAULT_CURRENCY,
     teamSize: '',
     budget: '',
@@ -84,7 +89,8 @@ function evaluateFields(input: PlanInput): PlanFields {
   const learnerLimit = valueOf(teamSize) ?? TEAM_SIZE_MAX;
   return {
     name: validatePlanName(input.name),
-    period: validatePeriod(input.period),
+    periodStart: validatePeriodStart(input.periodStart),
+    periodEnd: validatePeriodEnd(input.periodEnd, input.periodStart),
     teamSize,
     budget: validateBudget(input.budget, input.currency),
     courses: input.courses.map((course) => ({
@@ -121,7 +127,8 @@ function evaluateFigures(fields: PlanFields): PlanFigures {
 function allStates(fields: PlanFields): FieldState<unknown>[] {
   return [
     fields.name,
-    fields.period,
+    fields.periodStart,
+    fields.periodEnd,
     fields.teamSize,
     fields.budget,
     ...fields.courses.flatMap((c) => [c.name, c.costPerLearner, c.learners]),

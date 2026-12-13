@@ -57,6 +57,26 @@ export function CourseRow({
   return (
     <fieldset className="course-row" data-testid="course-row">
       <legend className="course-row__legend">{legend}</legend>
+      {/* S-2 #4: disabled while the plan has only one course. Icon only; its name says which course. */}
+      <button
+        type="button"
+        className="icon-button course-row__remove"
+        aria-label={removeLabel}
+        title={removeLabel}
+        disabled={!canRemove}
+        onClick={onRemove}
+      >
+        <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path
+            d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
       <div className="course-row__fields">
         <Field
           id={domId(id('name'))}
@@ -98,27 +118,12 @@ export function CourseRow({
           }}
         />
       </div>
-      <div className="course-row__footer">
-        <p className="course-row__cost">
-          <span className="course-row__cost-label">{t('courseCostLabel')}</span>{' '}
-          <bdi className="figure" data-testid="course-cost">
-            {cost === null ? t('noValue') : formatAmount(cost, currency, language)}
-          </bdi>
-        </p>
-        {/* S-2 #4: disabled while the plan has only one course. */}
-        <button
-          type="button"
-          className="button button--secondary"
-          aria-label={removeLabel}
-          disabled={!canRemove}
-          onClick={onRemove}
-        >
-          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 7h12M10 7V5h4v2M8 7l1 12h6l1-12" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-          <span aria-hidden="true">{fillText(t('removeCourse'), { number: String(number) })}</span>
-        </button>
-      </div>
+      <p className="course-row__cost">
+        <span className="course-row__cost-label">{t('courseCostLabel')}</span>{' '}
+        <bdi className="figure" data-testid="course-cost">
+          {cost === null ? t('noValue') : formatAmount(cost, currency, language)}
+        </bdi>
+      </p>
     </fieldset>
   );
 }

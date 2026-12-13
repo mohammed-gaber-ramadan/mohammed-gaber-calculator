@@ -60,6 +60,26 @@ export function formatInputNumber(raw: string): string {
   return fraction === undefined ? grouped : `${grouped}.${fraction}`;
 }
 
+const calendarDay = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+/**
+ * A plan's period, e.g. ("2027-01-01", "2027-03-31") → "1 January – 31 March 2027" (A.3). The dates are
+ * calendar dates, so they are formatted in UTC and read the same in every time zone (A.6 #6).
+ */
+export function formatPeriod(start: string, end: string, language: Language): string {
+  return new Intl.DateTimeFormat(DATE_LOCALE[language], {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).formatRange(calendarDay(start), calendarDay(end));
+}
+
+/** A currency's name in the interface language, e.g. ('KWD', 'en') → "Kuwaiti Dinar". */
+export function currencyName(code: Currency, language: Language): string {
+  return new Intl.DisplayNames([DATE_LOCALE[language]], { type: 'currency' }).of(code) ?? code;
+}
+
 /**
  * A stored UTC timestamp in the browser's time zone, or in `timeZone` when given (A.6 #6, S-14 #5):
  * "2026-12-13T01:09:00.000Z" in Africa/Cairo → "13 December 2026, 03:09".

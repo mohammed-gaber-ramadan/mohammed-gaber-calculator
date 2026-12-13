@@ -18,7 +18,8 @@ interface Sample {
   owner: Person;
   status: PlanStatus;
   name: string;
-  period: string;
+  /** Start and end dates, ISO 8601 (A.3). */
+  period: [start: string, end: string];
   currency: Currency;
   teamSize: string;
   budget: string;
@@ -32,7 +33,7 @@ const SAMPLES: Sample[] = [
     owner: DEMO_MANAGER,
     status: 'draft',
     name: 'Customer service refresh',
-    period: 'Q2 2027',
+    period: ['2027-04-01', '2027-06-30'],
     currency: 'SAR',
     teamSize: '40',
     budget: '50,000',
@@ -49,7 +50,7 @@ const SAMPLES: Sample[] = [
     owner: DEMO_MANAGER,
     status: 'submitted',
     name: 'Sales onboarding',
-    period: 'Q1 2027',
+    period: ['2027-01-01', '2027-03-31'],
     currency: 'SAR',
     teamSize: '25',
     budget: '30,000',
@@ -67,7 +68,7 @@ const SAMPLES: Sample[] = [
     owner: DEMO_MANAGER,
     status: 'approved',
     name: 'Finance team upskilling',
-    period: 'FY 2027',
+    period: ['2027-01-01', '2027-12-31'],
     currency: 'AED',
     teamSize: '12',
     budget: '20,000.00',
@@ -86,7 +87,7 @@ const SAMPLES: Sample[] = [
     owner: DEMO_MANAGER,
     status: 'returned',
     name: 'Leadership programme',
-    period: 'H1 2027',
+    period: ['2027-01-01', '2027-06-30'],
     currency: 'KWD',
     teamSize: '15',
     budget: '2,500.000',
@@ -110,7 +111,7 @@ const SAMPLES: Sample[] = [
     owner: DEMO_MANAGER,
     status: 'submitted',
     name: 'Digital skills for HR',
-    period: 'Q1 2027',
+    period: ['2027-01-01', '2027-03-31'],
     currency: 'SAR',
     teamSize: '30',
     budget: '40,000',
@@ -131,7 +132,7 @@ const SAMPLES: Sample[] = [
     owner: SECOND_MANAGER,
     status: 'submitted',
     name: 'برنامج تطوير المشرفين',
-    period: 'الربع الأول 2027',
+    period: ['2027-01-01', '2027-03-31'],
     currency: 'EGP',
     teamSize: '20',
     budget: '150,000',
@@ -149,7 +150,7 @@ const SAMPLES: Sample[] = [
     owner: SECOND_MANAGER,
     status: 'draft',
     name: 'Warehouse safety refresher',
-    period: 'Q2 2027',
+    period: ['2027-04-01', '2027-06-30'],
     currency: 'SAR',
     teamSize: '60',
     budget: '',
@@ -178,7 +179,8 @@ function toRecord(sample: Sample, now: Date): PlanRecord {
     status: sample.status,
     input: {
       name: sample.name,
-      period: sample.period,
+      periodStart: sample.period[0],
+      periodEnd: sample.period[1],
       currency: sample.currency,
       teamSize: sample.teamSize,
       budget: sample.budget,

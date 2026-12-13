@@ -1,6 +1,6 @@
 import { useId, type Ref } from 'react';
 
-export type FieldKind = 'text' | 'whole' | 'amount';
+export type FieldKind = 'text' | 'whole' | 'amount' | 'date';
 
 interface FieldProps {
   id: string;
@@ -26,9 +26,9 @@ export function Field({ id, label, value, kind, message, onChange, onBlur, input
       <input
         ref={inputRef}
         id={id}
-        type="text"
+        type={kind === 'date' ? 'date' : 'text'}
         value={value}
-        dir={kind === 'text' ? 'auto' : 'ltr'}
+        dir={kind === 'text' ? 'auto' : kind === 'date' ? undefined : 'ltr'}
         inputMode={kind === 'whole' ? 'numeric' : kind === 'amount' ? 'decimal' : undefined}
         autoComplete="off"
         aria-invalid={message !== null}

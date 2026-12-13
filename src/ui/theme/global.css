@@ -342,20 +342,37 @@ a.button--primary:hover {
 
 /* Below 768 px each course is a card with its fields stacked (GR-2 #2). */
 .course-row {
+  position: relative;
   display: grid;
   gap: var(--space-3);
   min-inline-size: 0;
   margin: 0;
   padding: var(--space-4);
   border: var(--border-width) solid var(--color-divider);
+  border-inline-start: var(--focus-ring-width) solid var(--color-accent-strong);
   border-radius: var(--radius-md);
   background-color: var(--color-surface-subtle);
 }
 
+/* The legend sits inside the card as its title (floated, so it leaves the border), beside the remove button. */
 .course-row__legend {
-  padding-inline: var(--space-1);
+  float: inline-start;
+  inline-size: 100%;
+  min-block-size: var(--size-touch-target);
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  padding-inline-end: calc(var(--size-touch-target) + var(--space-2));
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
+}
+
+.course-row__remove {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
 }
 
 .course-row__fields {
@@ -364,19 +381,13 @@ a.button--primary:hover {
   gap: var(--space-3);
 }
 
-.course-row__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
 .card .course-row__cost {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
   margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-divider);
 }
 
 .course-row__cost-label {
@@ -386,6 +397,92 @@ a.button--primary:hover {
 .course-row__cost .figure {
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
+}
+
+/* An icon-only button: a 44 px touch target (GR-2 #3) with a quiet look until hovered. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--size-touch-target);
+  block-size: var(--size-touch-target);
+  padding: 0;
+  color: var(--color-text-muted);
+  background-color: transparent;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-danger-surface);
+  border-color: var(--color-danger);
+}
+
+.icon-button:disabled {
+  color: var(--color-border-strong);
+  cursor: not-allowed;
+}
+
+/* Select with its own chevron, drawn from two borders, at the inline end so it mirrors in Arabic. */
+.select {
+  position: relative;
+}
+
+.select::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-4);
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-block-end: var(--border-width-strong) solid var(--color-text);
+  border-inline-end: var(--border-width-strong) solid var(--color-text);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+
+.field .select select {
+  appearance: none;
+  padding-inline-end: calc(var(--space-8) + var(--space-2));
+  cursor: pointer;
+}
+
+.field select:hover {
+  border-color: var(--color-text);
+}
+
+/* Period (A.3): two date pickers and the range they make. */
+.period {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.period__legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.period__dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.card .period__summary {
+  font-size: var(--font-size-sm);
+}
+
+.period__summary bdi {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
 }
 
 /* Results */
@@ -507,9 +604,32 @@ a.button--primary:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Plan name and period take the full width; currency, team size and budget share the rows below. */
+  .plan-editor__details > :first-child,
+  .plan-editor__details > .period {
+    grid-column: 1 / -1;
+  }
+
+  .period__dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Each field spans label, input and message rows of one shared grid (subgrid), so the inputs line
+     up even when a label wraps to two lines, e.g. "Cost per learner (SAR)". */
   .course-row__fields {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-rows: auto auto auto;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .course-row__fields > .field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    align-items: end;
+  }
+
+  .course-row__fields > .field > .field__message {
+    align-self: start;
   }
 }
 

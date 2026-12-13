@@ -106,7 +106,7 @@ describe('localStorage repository', () => {
 
     it('GR-6 #4, #5: text such as <img onerror> stays plain data and the record is still read', async () => {
       const xss = '<img src=x onerror=alert(1)>';
-      const plan = planRecord('draft', { input: planE({ name: xss, period: xss }) });
+      const plan = planRecord('draft', { input: planE({ name: xss, periodStart: xss }) });
       await repo.create(plan);
       const read = await repo.get(plan.id);
       expect(read.ok && read.value.input.name).toBe(xss);
