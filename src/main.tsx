@@ -10,6 +10,7 @@ import './ui/theme/tokens.css';
 import './ui/theme/global.css';
 import { App } from './ui/App';
 import { LanguageProvider } from './ui/i18n/LanguageProvider';
+import { SessionProvider } from './ui/session/SessionProvider';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
@@ -17,7 +18,9 @@ if (!root) throw new Error('Missing #root element');
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </LanguageProvider>
   </StrictMode>,
 );

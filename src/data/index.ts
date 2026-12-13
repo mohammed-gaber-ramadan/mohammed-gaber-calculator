@@ -6,3 +6,4 @@ export * from './demoPeople';
 export * from './sampleData';
 export * from './parsePlanRecord';
 export * from './localStorageRepository';
+export * from './sessionStore';

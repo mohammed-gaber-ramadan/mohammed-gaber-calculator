@@ -6,7 +6,7 @@ test.describe('app shell, English', () => {
     const errors = collectPageErrors(page);
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Training Budget Calculator' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expectNoSeriousAxeViolations(page);
@@ -22,7 +22,7 @@ test.describe('app shell, English', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { level: 1, name: 'حاسبة ميزانية التدريب' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'تسجيل الدخول' })).toBeVisible();
     await expectNoSeriousAxeViolations(page);
     await expectNoHorizontalScroll(page);
 

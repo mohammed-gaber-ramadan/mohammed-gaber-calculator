@@ -675,7 +675,7 @@ Currency SAR, team size 25.
 
 ### A.5 Accounts and access
 
-1. There are two static demo accounts: one L&D Manager, **Layla Hassan** (`layla.manager@demo.example`), and one Finance/HR Approver, **Omar Saeed** (`omar.approver@demo.example`). A second manager, **Karim Nabil**, owns sample plans but has no account. `.example` is a reserved domain, so no real mailbox is named. The passwords are set in slice 3 (DR-3).
+1. There are two static demo accounts: one L&D Manager, **Layla Hassan** (`layla.manager@demo.example`), and one Finance/HR Approver, **Omar Saeed** (`omar.approver@demo.example`). A second manager, **Karim Nabil**, owns sample plans but has no account. `.example` is a reserved domain, so no real mailbox is named. Their passwords are `Demo-Manager-2026` (Layla) and `Demo-Approver-2026` (Omar).
 2. Their credentials are public demo values. They are shown on the sign-in screen and in the README, labelled "Public demo credentials, not secret".
 3. **Who sees what:** an L&D Manager sees only their own plans, in every status. The Approver sees every plan that is not a Draft, from every manager.
 4. **Not signed in:** any address shows the sign-in screen and no plan data.
@@ -683,6 +683,7 @@ Currency SAR, team size 25.
 6. **A plan the user may not see**, or one that does not exist, shows "Plan not found", so the app never reveals that a hidden plan exists.
 7. A signed-in user stays signed in when the page is reloaded, until they sign out. After sign-out, the Back button shows no plan data.
 8. Start screens: the L&D Manager's plan list, and the Approver's "Awaiting decision" list.
+9. **Signing in:** the email is matched after trimming leading and trailing spaces, ignoring upper and lower case. The password must match exactly, including case. The sign-in is remembered in the browser (`localStorage`, key `tbc.session`, holding only the person's id) until sign-out; a demo-data reset (DR-2) keeps it. This is a demo of role-based access, not real security (see S-22).
 
 ### A.6 Language and formatting
 
