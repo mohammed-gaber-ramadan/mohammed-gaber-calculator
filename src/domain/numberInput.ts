@@ -4,6 +4,7 @@
 import { pow10 } from './decimal';
 
 const ARABIC_INDIC_ZERO = 0x0660;
+const EXTENDED_ARABIC_INDIC_ZERO = 0x06f0; // ۰, Persian and Urdu keyboards
 const ARABIC_THOUSANDS = '٬'; // ٬
 const ARABIC_DECIMAL = '٫'; // ٫
 
@@ -11,6 +12,7 @@ const ARABIC_DECIMAL = '٫'; // ٫
 export function normalizeDigits(raw: string): string {
   return raw
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - ARABIC_INDIC_ZERO))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - EXTENDED_ARABIC_INDIC_ZERO))
     .replaceAll(ARABIC_THOUSANDS, ',')
     .replaceAll(ARABIC_DECIMAL, '.');
 }

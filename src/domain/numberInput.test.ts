@@ -6,6 +6,8 @@ describe('A.3 #1: number input parsing', () => {
   it('converts Arabic-Indic digits and Arabic separators to Western ones', () => {
     expect(normalizeDigits('٠١٢٣٤٥٦٧٨٩')).toBe('0123456789');
     expect(normalizeDigits('١٬٢٠٠٫٥')).toBe('1,200.5');
+    expect(normalizeDigits('۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789');
+    expect(parseDecimal('۱۲۰۰', 2)).toEqual({ ok: true, minor: 120000n });
   });
 
   it('S-1 #12: "١٢٠٠" is read as 1200 and normalised to "1200"', () => {

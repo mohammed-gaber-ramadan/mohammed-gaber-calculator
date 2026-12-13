@@ -640,7 +640,7 @@ Currency SAR, team size 25.
 | Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." |
 | Return reason | 10–500 characters after trimming spaces | "Reason must be 10 to 500 characters." |
 
-1. Number fields accept Western digits (0–9) and Arabic-Indic digits (٠–٩), and convert Arabic-Indic digits to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid. In detail:
+1. Number fields accept Western digits (0–9), Arabic-Indic digits (٠–٩) and Extended Arabic-Indic digits (۰–۹, as typed on Persian and Urdu keyboards), and convert both Arabic-Indic forms to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid. In detail:
    - **Separators:** the thousands separator is "," or the Arabic "٬" (U+066C). The decimal point is "." or the Arabic "٫" (U+066B).
    - **Grouping:** thousands separators must split the whole part into groups of 3. "1,200" and "1,200,000" are valid; "12,00", "1,2,3" and "0,500" are invalid.
    - **Whole-number fields** (team size, learners) take no decimal point: "25.0" is invalid.
