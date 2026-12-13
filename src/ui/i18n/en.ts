@@ -156,6 +156,8 @@ export const en = {
   planReturned: 'Plan returned to the manager',
   noLongerWaiting: 'This plan is no longer waiting for a decision.',
   decisionFailed: 'Your decision could not be saved. Try again.',
+  decisionPlanChanged: 'This plan was changed after you opened it, so your decision wasn’t saved. Reload to see the latest version.',
+  backToDecided: 'Back to Decided',
 };
 
 export type Messages = Record<keyof typeof en, string>;

@@ -150,4 +150,6 @@ export const ar: Messages = {
   planReturned: 'تمت إعادة الخطة إلى المدير',
   noLongerWaiting: 'لم تعد هذه الخطة بانتظار قرار.',
   decisionFailed: 'تعذّر حفظ قرارك. حاول مرة أخرى.',
+  decisionPlanChanged: 'تم تغيير هذه الخطة بعد فتحها، لذا لم يُحفظ قرارك. أعد التحميل لرؤية أحدث نسخة.',
+  backToDecided: 'العودة إلى «تم البت فيها»',
 };

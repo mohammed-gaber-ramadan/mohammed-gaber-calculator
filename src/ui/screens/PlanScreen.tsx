@@ -102,9 +102,10 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
           headingId={headingId}
           backLink={
             <p className="back-link">
-              <a href={hrefOf({ kind: 'screen', screen: 'awaiting-decision' })}>
+              {/* Back to the list the plan is in now. */}
+              <a href={hrefOf({ kind: 'screen', screen: plan.status === 'submitted' ? 'awaiting-decision' : 'decided' })}>
                 <BackArrowIcon />
-                {t('backToAwaitingDecision')}
+                {t(plan.status === 'submitted' ? 'backToAwaitingDecision' : 'backToDecided')}
               </a>
             </p>
           }
@@ -117,7 +118,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
                 {failure && (
                   <div className="notice notice--error">
                     <p>{t(failure)}</p>
-                    {failure === 'noLongerWaiting' && (
+                    {failure !== 'decisionFailed' && (
                       <button
                         type="button"
                         className="button button--secondary"

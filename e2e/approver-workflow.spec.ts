@@ -190,11 +190,12 @@ for (const language of ['en', 'ar'] as const) {
       await rowFor(page, SALES.name).getByRole('link').click();
       await expect(heading(page)).toHaveText(SALES.name);
       await approve(page);
-      await page.getByRole('link', { name: t.backToAwaitingDecision }).click();
-      await expect(heading(page)).toHaveText(t.awaitingDecisionHeading);
-      await expect(rows(page).getByRole('link')).toHaveText([DIGITAL.name, KARIM_PLAN.name]);
-      await page.getByRole('link', { name: t.decidedHeading }).click();
+      // The plan is decided now, so its back link goes to Decided.
+      await page.getByRole('link', { name: t.backToDecided }).click();
+      await expect(heading(page)).toHaveText(t.decidedHeading);
       await expect(rows(page).first().getByRole('link')).toHaveText(SALES.name);
+      await page.getByRole('link', { name: t.awaitingDecisionHeading, exact: true }).click();
+      await expect(rows(page).getByRole('link')).toHaveText([DIGITAL.name, KARIM_PLAN.name]);
     });
 
     // ---------- S-16: review ----------
@@ -288,6 +289,20 @@ for (const language of ['en', 'ar'] as const) {
       await expectNoDecisionControls(page);
       await openPlan(page, RETURNED);
       await expectNoDecisionControls(page);
+      await page.getByRole('link', { name: t.backToDecided }).click();
+      await expect(heading(page)).toHaveText(t.decidedHeading);
+    });
+
+    test('S-17 #3: approving a plan that changed but is still Submitted says it changed, and changes nothing', async ({
+      page,
+    }) => {
+      await signIn(page);
+      await openPlan(page, SALES);
+      await editStored(page, SALES.id, { version: 2 });
+      await button(page, t.approve).click();
+      await page.getByRole('dialog').getByRole('button', { name: t.approve, exact: true }).click();
+      await expect(errorMessage(page)).toContainText(t.decisionPlanChanged);
+      expect((await stored(page, SALES.id)).status).toBe('submitted');
     });
 
     test('S-17 #3: approving a plan that stopped being Submitted after it was opened says so and changes nothing', async ({

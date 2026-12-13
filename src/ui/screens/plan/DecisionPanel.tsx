@@ -17,7 +17,7 @@ import { registerUnsavedCheck } from '../../unsaved/leaveGuard';
 
 export type DecisionOutcome =
   | { kind: 'decided'; plan: PlanRecord; message: 'planApproved' | 'planReturned' }
-  | { kind: 'failed'; message: 'noLongerWaiting' | 'decisionFailed' };
+  | { kind: 'failed'; message: 'noLongerWaiting' | 'decisionPlanChanged' | 'decisionFailed' };
 
 /**
  * The Approver's controls on a Submitted plan (S-17, S-18). Approve asks first in a modal dialog
@@ -52,6 +52,18 @@ export function DecisionPanel({
   const pressingButton = useRef(false);
   const pressStart = () => {
     pressingButton.current = true;
+    // The field's blur happens on press, before the release, so the flag is not needed after it, even if
+    // the press ends off the button and no click follows.
+    const release = () => {
+      pressingButton.current = false;
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+  };
+  const failed = () => {
+    onOutcome({ kind: 'failed', message: 'decisionFailed' });
   };
 
   // S-18 #7: a typed, unconfirmed reason counts as unsaved, so leaving asks first (as in S-6 #7).
@@ -72,23 +84,31 @@ export function DecisionPanel({
   const state = validateReturnReason(reason);
   const message = touched && state.status !== 'valid' ? fieldMessage(state.error, t, language) : null;
 
-  /** S-17 #3, S-18 #6: a plan that changed or stopped being Submitted after it was opened is left alone. */
-  const report = (result: ServiceResult<PlanRecord>, success: 'planApproved' | 'planReturned') => {
+  /**
+   * S-17 #3, S-18 #6: a plan that changed or stopped being Submitted after it was opened is left alone.
+   * The plan is read again so the message matches its status now: still Submitted means it only changed.
+   */
+  const report = async (result: ServiceResult<PlanRecord>, success: 'planApproved' | 'planReturned') => {
     if (result.ok) {
       onOutcome({ kind: 'decided', plan: result.value, message: success });
       return;
     }
-    onOutcome({
-      kind: 'failed',
-      message: result.error.kind === 'storage-unavailable' ? 'decisionFailed' : 'noLongerWaiting',
-    });
+    if (result.error.kind === 'storage-unavailable') {
+      failed();
+      return;
+    }
+    const current = await planService.open(person, plan.id);
+    const stillWaiting = current.ok && current.value.status === 'submitted';
+    onOutcome({ kind: 'failed', message: stillWaiting ? 'decisionPlanChanged' : 'noLongerWaiting' });
   };
 
   const approve = async () => {
     setConfirmingApprove(false);
     setBusy(true);
     try {
-      report(await planService.approve(person, plan.id, plan.version), 'planApproved');
+      await report(await planService.approve(person, plan.id, plan.version), 'planApproved');
+    } catch {
+      failed();
     } finally {
       setBusy(false);
     }
@@ -106,7 +126,9 @@ export function DecisionPanel({
       const result = await planService.returnPlan(person, plan.id, plan.version, reason);
       // The reason has been used (or the plan is gone), so it no longer blocks leaving.
       if (result.ok) setReason('');
-      report(result, 'planReturned');
+      await report(result, 'planReturned');
+    } catch {
+      failed();
     } finally {
       setBusy(false);
     }
