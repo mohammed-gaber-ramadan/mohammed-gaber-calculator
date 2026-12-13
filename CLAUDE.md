@@ -31,9 +31,9 @@ A frontend-only, layered app. Business logic and workflows run in the browser. E
 
 | Layer | Folder | Responsibility | May import |
 |---|---|---|---|
-| Domain | `src/domain` | Pure functions and types: money in integer minor units, calculations, input validation (Appendix A.1–A.3). No I/O, no React, no browser APIs. | nothing outside the domain |
+| Domain | `src/domain` | Pure functions and types: money in integer minor units, calculations, input validation (Appendix A.1–A.3), plan record types and the `PlanRepository` interface (a type only, so workflow and data can both import it). No I/O, no React, no browser APIs. | nothing outside the domain |
 | Workflow | `src/workflow` | Plan status changes, history, role and access rules (A.4, A.5). Depends on the `PlanRepository` interface, never on a storage adapter. | domain |
-| Data | `src/data` | `PlanRepository` interface, `localStorage` adapter, sample data and reset (DR-1, DR-2). Validates stored data on read. | domain |
+| Data | `src/data` | `localStorage` adapter implementing `PlanRepository` (re-exports the interface), sample data and reset (DR-1, DR-2). Validates stored data on read. | domain |
 | UI | `src/ui` | React screens and components, translations, formatting (A.6), design tokens (GR-3). | domain, workflow, data (through the interface) |
 
 - A backend API must be able to replace the `localStorage` adapter without changing the domain, workflow or UI layers (see S-23).
