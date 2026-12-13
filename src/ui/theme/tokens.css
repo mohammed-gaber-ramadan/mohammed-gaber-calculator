@@ -1,37 +1,58 @@
 /*
- * Design tokens (GR-3). Every colour, font, font size, spacing value and corner radius
+ * Design tokens (GR-3). Every colour, font, font size, spacing value, corner radius and shadow
  * in the app comes from this file. Components use these variables, never literal values.
  *
- * The palette and typography are inspired by KnowledgeCity's public website
- * (near-black text, deep navy, slate greys, an orange call to action and a blue accent).
- * No KnowledgeCity logo, image, icon or other asset is copied. Colours are adjusted
- * where needed to reach WCAG 2.1 AA contrast (checked in tokens.test.ts).
+ * The palette and typography are inspired by KnowledgeCity's public website:
+ * a white header, a warm off-white page, white rounded cards with soft shadows,
+ * near-black bold headings, dark grey body text and orange as the accent.
+ * No KnowledgeCity logo, image, icon or other asset is copied.
+ *
+ * Orange and WCAG 2.1 AA (checked in tokens.test.ts):
+ *   --color-brand        the site's orange. Too light for white text or text on white (2.4:1),
+ *                        so it is used only as a fill behind near-black text (8.0:1).
+ *   --color-accent-strong a deeper orange, 3:1 or more on white and on the page: focus rings,
+ *                        large bold key figures and other interface parts.
+ *   --color-accent-text  4.5:1 or more on white and on the page: links and normal-size orange text,
+ *                        and the fill behind white text when white-on-orange is needed.
  *
  * Fonts, self-hosted through @fontsource (no external requests, so font-src 'self' holds):
  *   English: Inter
  *   Arabic:  IBM Plex Sans Arabic
  */
 :root {
-  /* Colour */
+  /* Colour: text */
   --color-text: #0b0f17;
   --color-text-muted: #475467;
   --color-text-inverse: #ffffff;
+
+  /* Colour: surfaces */
+  --color-page: #fff6ee;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f5f7fa;
-  --color-navy: #14213d;
-  --color-border-strong: #667085;
-  --color-divider: #e4e7ec;
-  --color-primary: #1d5bbf;
-  --color-primary-hover: #17489a;
-  --color-accent: #c2410c;
-  --color-accent-hover: #9a3412;
+  --color-surface-subtle: #f9fafb;
+
+  /* Colour: lines */
+  --color-divider: #eaecf0; /* decorative lines only, not control borders */
+  --color-border-strong: #667085; /* control borders: 3:1 or more on white */
+
+  /* Colour: orange accent */
+  --color-brand: #ff881a;
+  --color-brand-hover: #f57a0a;
+  --color-accent-strong: #e05e00;
+  --color-accent-text: #c2410c;
+  --color-accent-text-hover: #9a3412;
+  --color-focus: #e05e00;
+
+  /* Colour: status */
   --color-danger: #b42318;
   --color-danger-surface: #fef3f2;
   --color-success: #067647;
   --color-success-surface: #ecfdf3;
   --color-warning: #b54708;
   --color-warning-surface: #fffaeb;
-  --color-focus: #1d5bbf;
+
+  /* Shadow */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 8%);
+  --shadow-button: 0 1px 2px rgb(16 24 40 / 5%);
 
   /* Typography */
   --font-family-en: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -40,12 +61,13 @@
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.25rem;
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
   --line-height-body: 1.5;
-  --line-height-heading: 1.25;
+  --line-height-heading: 1.2;
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -57,7 +79,8 @@
 
   /* Shape and size */
   --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --border-width: 1px;
   --focus-ring-width: 3px;
   --size-touch-target: 44px;

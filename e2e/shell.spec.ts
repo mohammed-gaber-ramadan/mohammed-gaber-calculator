@@ -40,6 +40,35 @@ test.describe('app shell, English', () => {
   });
 });
 
+test.describe('keyboard focus (GR-4 #2 groundwork)', () => {
+  for (const locale of ['en-US', 'ar-EG']) {
+    test.describe(locale, () => {
+      test.use({ locale });
+
+      test('pressing Tab puts a visible orange focus ring on the language switch', async ({ page }) => {
+        await page.goto('/');
+        const languageSwitch = page.locator('header button[lang]');
+
+        // Tab until the switch has focus, so later header controls don't break this check.
+        for (let presses = 0; presses < 10 && !(await languageSwitch.evaluate((el) => el === document.activeElement)); presses++) {
+          await page.keyboard.press('Tab');
+        }
+        await expect(languageSwitch).toBeFocused();
+        const focused = languageSwitch;
+        expect(await focused.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+        const ring = await focused.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+        });
+        expect(ring.style).toBe('solid');
+        expect(ring.width).toBe('3px');
+        // --color-focus, #e05e00
+        expect(ring.color).toBe('rgb(224, 94, 0)');
+      });
+    });
+  }
+});
+
 test.describe('app shell, Arabic browser', () => {
   test.use({ locale: 'ar-EG' });
 

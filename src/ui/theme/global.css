@@ -10,8 +10,8 @@ body {
   font-family: var(--font-family-base);
   font-size: var(--font-size-md);
   line-height: var(--line-height-body);
-  color: var(--color-text);
-  background-color: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  background-color: var(--color-page);
   overflow-wrap: anywhere;
 }
 
@@ -19,6 +19,17 @@ h1,
 h2,
 h3 {
   line-height: var(--line-height-heading);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+a {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+a:hover {
+  color: var(--color-accent-text-hover);
 }
 
 :focus-visible {
@@ -26,53 +37,90 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Header */
 .app-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-2);
-  padding-inline: var(--space-4);
-  color: var(--color-text-inverse);
-  background-color: var(--color-navy);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-6);
+  background-color: var(--color-surface);
+  border-block-end: var(--border-width) solid var(--color-divider);
 }
 
 .app-header__name {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+  color: var(--color-text);
 }
 
-.app-header :focus-visible {
-  outline-color: var(--color-text-inverse);
-}
-
+/* Buttons */
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-block-size: var(--size-touch-target);
   min-inline-size: var(--size-touch-target);
   padding-block: var(--space-2);
   padding-inline: var(--space-4);
-  border: var(--border-width) solid currentcolor;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
   font: inherit;
   font-weight: var(--font-weight-semibold);
-  color: inherit;
-  background-color: transparent;
+  text-decoration: none;
   cursor: pointer;
+  box-shadow: var(--shadow-button);
 }
 
+.button--primary {
+  color: var(--color-text);
+  background-color: var(--color-brand);
+}
+
+.button--primary:hover {
+  background-color: var(--color-brand-hover);
+}
+
+.button--secondary {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.button--secondary:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+/* Main content and cards */
 .app-main {
   max-inline-size: var(--content-max-width);
   margin-inline: auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-8) var(--space-4);
 }
 
-.app-main h1 {
-  margin-block: 0 var(--space-2);
-  font-size: var(--font-size-xl);
+.card {
+  padding: var(--space-8) var(--space-6);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
-.app-main p {
+.card h1 {
+  margin-block: 0 var(--space-3);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.card p {
   margin: 0;
-  color: var(--color-text-muted);
+}
+
+/* Large bold key figures may use the 3:1 orange (GR-3 #4, large text). */
+.key-figure {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-strong);
 }

@@ -15,28 +15,41 @@ function token(name: string): string {
 
 // Text on its background: at least 4.5:1 (GR-3 #4).
 const textPairs: [string, string][] = [
+  // Headings and body text on the page, on cards and on the hover surface.
+  ['color-text', 'color-page'],
   ['color-text', 'color-surface'],
   ['color-text', 'color-surface-subtle'],
+  ['color-text-muted', 'color-page'],
   ['color-text-muted', 'color-surface'],
   ['color-text-muted', 'color-surface-subtle'],
-  ['color-text-inverse', 'color-navy'],
-  ['color-text-inverse', 'color-primary'],
-  ['color-text-inverse', 'color-primary-hover'],
-  ['color-text-inverse', 'color-accent'],
-  ['color-text-inverse', 'color-accent-hover'],
-  ['color-primary', 'color-surface'],
+  // Primary buttons: near-black text on the brand orange, at rest and on hover.
+  ['color-text', 'color-brand'],
+  ['color-text', 'color-brand-hover'],
+  // Links and normal-size orange text.
+  ['color-accent-text', 'color-surface'],
+  ['color-accent-text', 'color-page'],
+  ['color-accent-text-hover', 'color-surface'],
+  ['color-accent-text-hover', 'color-page'],
+  // White text on orange is allowed only on the darker orange.
+  ['color-text-inverse', 'color-accent-text'],
+  ['color-text-inverse', 'color-accent-text-hover'],
+  // Status messages.
   ['color-danger', 'color-surface'],
   ['color-danger', 'color-danger-surface'],
   ['color-success', 'color-success-surface'],
   ['color-warning', 'color-warning-surface'],
 ];
 
-// Interface parts such as field borders and focus rings: at least 3:1 (GR-3 #4).
+// Interface parts (focus rings, field borders) and large bold text: at least 3:1 (GR-3 #4).
 const uiPairs: [string, string][] = [
-  ['color-border-strong', 'color-surface'],
   ['color-focus', 'color-surface'],
+  ['color-focus', 'color-page'],
   ['color-focus', 'color-surface-subtle'],
-  ['color-text-inverse', 'color-navy'],
+  // Secondary button border (language switch), at rest on white and on its hover fill.
+  ['color-border-strong', 'color-surface'],
+  ['color-border-strong', 'color-surface-subtle'],
+  ['color-accent-strong', 'color-surface'],
+  ['color-accent-strong', 'color-page'],
 ];
 
 describe('design tokens (GR-3 groundwork)', () => {

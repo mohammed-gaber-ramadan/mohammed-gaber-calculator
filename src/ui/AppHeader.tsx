@@ -10,7 +10,7 @@ export function AppHeader() {
       <span className="app-header__name">{t('appName')}</span>
       <button
         type="button"
-        className="button"
+        className="button button--secondary"
         lang={target}
         onClick={() => {
           setLanguage(target);
