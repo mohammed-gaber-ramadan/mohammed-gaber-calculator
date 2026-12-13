@@ -7,7 +7,9 @@ import {
   validateCourseCount,
   validateCourseName,
   validateLearners,
-  validatePeriod,
+  validatePeriodEnd,
+  validatePeriodStart,
+  isCalendarDate,
   validatePlanName,
   validateReturnReason,
   validateTeamSize,
@@ -100,10 +102,23 @@ describe('A.3 text fields (length in code points after trimming)', () => {
     expect(validatePlanName('a'.repeat(101))).toEqual(invalid({ code: 'tooLong', max: 100 }));
   });
 
-  it('S-6 #6: period of 51 characters is too long; 50 is accepted', () => {
-    expect(validatePeriod('p'.repeat(50)).status).toBe('valid');
-    expect(validatePeriod('p'.repeat(51))).toEqual(invalid({ code: 'tooLong', max: 50 }));
-    expect(validatePeriod('')).toEqual({ status: 'empty', error: { code: 'required' } });
+  it('A.3: period dates are required real calendar dates', () => {
+    expect(validatePeriodStart('2027-01-01')).toEqual({ status: 'valid', value: '2027-01-01' });
+    expect(validatePeriodStart('')).toEqual({ status: 'empty', error: { code: 'required' } });
+    for (const raw of ['2027-02-29', '2027-13-01', '2027-04-31', '27-01-01', 'Q1 2027', '0000-01-01']) {
+      expect(validatePeriodStart(raw)).toEqual(invalid({ code: 'invalidDate' }));
+    }
+    expect(isCalendarDate('2028-02-29')).toBe(true);
+    expect(isCalendarDate('2100-02-29')).toBe(false);
+    expect(isCalendarDate('2000-02-29')).toBe(true);
+  });
+
+  it('S-6 #6: an end date before the start date is refused; the same day is accepted', () => {
+    expect(validatePeriodEnd('2026-12-31', '2027-01-01')).toEqual(invalid({ code: 'endBeforeStart' }));
+    expect(validatePeriodEnd('2027-01-01', '2027-01-01').status).toBe('valid');
+    expect(validatePeriodEnd('2027-03-31', '')).toEqual({ status: 'valid', value: '2027-03-31' });
+    expect(validatePeriodEnd('2027-03-31', 'bad').status).toBe('valid');
+    expect(validatePeriodEnd('', '2027-01-01')).toEqual({ status: 'empty', error: { code: 'required' } });
   });
 
   it('S-2 #6: course name of 100 characters is accepted, 101 is not', () => {

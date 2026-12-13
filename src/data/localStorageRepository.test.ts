@@ -106,7 +106,7 @@ describe('localStorage repository', () => {
 
     it('GR-6 #4, #5: text such as <img onerror> stays plain data and the record is still read', async () => {
       const xss = '<img src=x onerror=alert(1)>';
-      const plan = planRecord('draft', { input: planE({ name: xss, period: xss }) });
+      const plan = planRecord('draft', { input: planE({ name: xss, periodStart: xss }) });
       await repo.create(plan);
       const read = await repo.get(plan.id);
       expect(read.ok && read.value.input.name).toBe(xss);
@@ -139,7 +139,7 @@ describe('localStorage repository', () => {
   });
 
   describe('schema version', () => {
-    it.each(['2', 'x', ''])('an unknown schema version "%s" is storage-unavailable, not unreadable plans, and nothing is written', async (version) => {
+    it.each(['3', '0', 'x', ''])('an unknown schema version "%s" is storage-unavailable, not unreadable plans, and nothing is written', async (version) => {
       storage.setItem(`${PLAN_KEY_PREFIX}plan-1`, JSON.stringify(planRecord()));
       storage.setItem(SCHEMA_VERSION_KEY, version);
       const writesBefore = storage.writes;
@@ -157,6 +157,48 @@ describe('localStorage repository', () => {
       expect(storage.keys().map((k) => [k, storage.getItem(k)])).toEqual(before);
     });
 
+    /** A plan as version 1 stored it: the period as text, no period dates. */
+    function v1Plan(id: string, period = 'Q1 2027') {
+      const record = planRecord('draft', { id });
+      const input: Record<string, unknown> = { ...record.input, period };
+      delete input.periodStart;
+      delete input.periodEnd;
+      return { ...record, input };
+    }
+
+    it('version 1 data is migrated: every plan is kept with empty period dates, and version 2 is written', async () => {
+      storage.setItem(SCHEMA_VERSION_KEY, '1');
+      storage.setItem(SAMPLE_LOADED_KEY, T0.toISOString());
+      storage.setItem(`${PLAN_KEY_PREFIX}a`, JSON.stringify(v1Plan('a')));
+      storage.setItem(`${PLAN_KEY_PREFIX}b`, JSON.stringify(v1Plan('b', 'الربع الأول 2027')));
+      storage.setItem(`${PLAN_KEY_PREFIX}broken`, '{not json');
+
+      const list = await repo.list();
+      expect(list.ok && list.value.plans.map((p) => p.id).sort()).toEqual(['a', 'b']);
+      expect(list.ok && list.value.unreadable).toBe(1);
+      for (const id of ['a', 'b']) {
+        const read = await repo.get(id);
+        const expected = planRecord('draft', { id });
+        expect(read).toEqual({ ok: true, value: { ...expected, input: { ...expected.input, periodStart: '', periodEnd: '' } } });
+        expect(storage.getItem(`${PLAN_KEY_PREFIX}${id}`)).not.toContain('"period":');
+      }
+      expect(storage.getItem(SCHEMA_VERSION_KEY)).toBe(String(SCHEMA_VERSION));
+      expect(storage.getItem(`${PLAN_KEY_PREFIX}broken`)).toBe('{not json');
+      // The samples are not loaded again over the migrated plans (DR-1 #4).
+      expect(await repo.ensureSampleData(T1)).toEqual({ ok: true, value: { loaded: false } });
+    });
+
+    it('a migration that cannot write reports write-failed and leaves version 1 to try again', async () => {
+      storage.setItem(SCHEMA_VERSION_KEY, '1');
+      storage.setItem(`${PLAN_KEY_PREFIX}a`, JSON.stringify(v1Plan('a')));
+      storage.failWrites = true;
+      expect(await repo.list()).toEqual(unavailable('write-failed'));
+      storage.failWrites = false;
+      expect(storage.getItem(SCHEMA_VERSION_KEY)).toBe('1');
+      const list = await repo.list();
+      expect(list.ok && list.value.plans.map((p) => p.id)).toEqual(['a']);
+    });
+
     it('plans stored with no schema version are treated as an unknown version', async () => {
       storage.setItem(`${PLAN_KEY_PREFIX}plan-1`, JSON.stringify(planRecord()));
       expect(await repo.list()).toEqual(unavailable('unsupported-schema-version'));
@@ -169,7 +211,7 @@ describe('localStorage repository', () => {
       const list = await repo.list();
       expect(list.ok && list.value.plans.map((p) => p.id).sort()).toEqual(samplePlans(T0).map((p) => p.id).sort());
       expect(list.ok && list.value.unreadable).toBe(0);
-      expect(storage.getItem(SCHEMA_VERSION_KEY)).toBe('1');
+      expect(storage.getItem(SCHEMA_VERSION_KEY)).toBe('2');
       expect(storage.getItem(SAMPLE_LOADED_KEY)).toBe(T0.toISOString());
     });
 

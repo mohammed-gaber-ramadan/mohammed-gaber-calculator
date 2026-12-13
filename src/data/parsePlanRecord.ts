@@ -30,13 +30,16 @@ function parseCourse(value: unknown): CourseInput | null {
 
 function parseInput(value: unknown): PlanInput | null {
   if (!isObject(value)) return null;
-  const { name, period, currency, teamSize, budget, courses } = value;
-  if (!isText(name) || !isText(period) || !isText(teamSize) || !isText(budget)) return null;
+  const { name, currency, teamSize, budget, courses } = value;
+  if (!isText(name) || !isText(teamSize) || !isText(budget)) return null;
+  // A.3 period dates. Plans from schema version 1 (period text) are migrated before they are read.
+  const { periodStart, periodEnd } = value;
+  if (!isText(periodStart) || !isText(periodEnd)) return null;
   if (!isText(currency) || !isCurrency(currency)) return null;
   if (!Array.isArray(courses) || courses.length > MAX_COURSES) return null;
   const parsed = courses.map(parseCourse);
   if (parsed.some((c) => c === null)) return null;
-  return { name, period, currency, teamSize, budget, courses: parsed as CourseInput[] };
+  return { name, periodStart, periodEnd, currency, teamSize, budget, courses: parsed as CourseInput[] };
 }
 
 function parseEntry(value: unknown): HistoryEntry | null {

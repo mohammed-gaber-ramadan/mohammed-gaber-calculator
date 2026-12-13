@@ -13,7 +13,7 @@ describe('S-2 #1: a new plan', () => {
     const p = newPlanInput();
     expect(p.courses).toEqual([{ name: '', costPerLearner: '', learners: '' }]);
     expect(p.currency).toBe('SAR');
-    expect([p.name, p.period, p.teamSize, p.budget]).toEqual(['', '', '', '']);
+    expect([p.name, p.periodStart, p.periodEnd, p.teamSize, p.budget]).toEqual(['', '', '', '', '']);
   });
 });
 
@@ -100,10 +100,10 @@ describe('S-1: figures update from the raw fields', () => {
 
   it('A.3 #8: plan name, period and course names never hide a figure', () => {
     const { fields, figures } = evaluatePlan(
-      planE({ name: '', period: 'p'.repeat(51), courses: withCourse(0, { name: '   ' }) }),
+      planE({ name: '', periodStart: '2027-02-30', courses: withCourse(0, { name: '   ' }) }),
     );
     expect(fields.name.status).toBe('empty');
-    expect(fields.period.status).toBe('invalid');
+    expect(fields.periodStart.status).toBe('invalid');
     expect(fields.courses[0]?.name.status).toBe('empty');
     expect(figures.totalCost).toBe(3800000n);
   });
@@ -213,8 +213,8 @@ describe('A.3 #4 and #5: saving and submitting', () => {
     expect(evaluatePlan(planE({ courses: withCourse(1, { learners: '26' }) })).canSaveDraft).toBe(false);
   });
 
-  it('S-6 #6: a 51-character period blocks saving', () => {
-    expect(evaluatePlan(planE({ period: 'p'.repeat(51) })).canSaveDraft).toBe(false);
+  it('S-6 #6: an end date before the start date blocks saving', () => {
+    expect(evaluatePlan(planE({ periodEnd: '2026-12-31' })).canSaveDraft).toBe(false);
   });
 
   it('S-7 #1: a complete, valid plan can be submitted', () => {
@@ -227,7 +227,7 @@ describe('A.3 #4 and #5: saving and submitting', () => {
 
   it('S-7 #3: an empty field, an invalid field or no budget blocks submitting', () => {
     expect(evaluatePlan(planE({ budget: '' })).canSubmit).toBe(false);
-    expect(evaluatePlan(planE({ budget: '40000', period: '' })).canSubmit).toBe(false);
+    expect(evaluatePlan(planE({ budget: '40000', periodEnd: '' })).canSubmit).toBe(false);
     expect(evaluatePlan(planE({ budget: '40000', courses: withCourse(0, { name: '' }) })).canSubmit).toBe(false);
     expect(evaluatePlan(planE({ budget: '40000', courses: withCourse(1, { learners: '26' }) })).canSubmit).toBe(false);
   });

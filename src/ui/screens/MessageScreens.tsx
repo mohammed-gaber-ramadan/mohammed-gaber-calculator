@@ -25,6 +25,20 @@ export function PlaceholderScreen({ heading }: { heading: MessageKey }) {
   return <Card heading={t(heading)} />;
 }
 
+/** The manager's start screen until slice 5 builds the plan list (S-9): a way to start a new plan. */
+export function MyPlansPlaceholder() {
+  const { t } = useLanguage();
+  return (
+    <Card heading={t('myPlansHeading')}>
+      <p>
+        <a className="button button--primary" href={hrefOf({ kind: 'screen', screen: 'new-plan' })}>
+          {t('newPlanHeading')}
+        </a>
+      </p>
+    </Card>
+  );
+}
+
 export function MessageScreen({ message }: { message: MessageKey }) {
   const { t } = useLanguage();
   return <Card heading={t(message)} />;

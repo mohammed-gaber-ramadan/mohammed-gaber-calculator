@@ -8,7 +8,6 @@ export const TEAM_SIZE_MAX = 100_000n;
 export const COST_PER_LEARNER_MAX = 1_000_000n; // in major units
 export const BUDGET_MAX = 1_000_000_000n; // in major units
 export const PLAN_NAME_MAX = 100;
-export const PERIOD_MAX = 50;
 export const COURSE_NAME_MAX = 100;
 export const RETURN_REASON_MIN = 10;
 export const RETURN_REASON_MAX = 500;
@@ -24,6 +23,8 @@ export type FieldError =
   | { code: 'learnersRange'; max: number }
   | { code: 'tooManyDecimals'; currency: Currency; places: number }
   | { code: 'reasonLength' }
+  | { code: 'invalidDate' }
+  | { code: 'endBeforeStart' }
   | { code: 'tooFewCourses' }
   | { code: 'tooManyCourses' };
 
@@ -54,7 +55,36 @@ function validateText(raw: string, max: number): FieldState<string> {
 }
 
 export const validatePlanName = (raw: string): FieldState<string> => validateText(raw, PLAN_NAME_MAX);
-export const validatePeriod = (raw: string): FieldState<string> => validateText(raw, PERIOD_MAX);
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A real calendar date written as ISO 8601, e.g. "2027-02-28"; "2027-02-30" is not one. */
+export function isCalendarDate(text: string): boolean {
+  const match = ISO_DATE.exec(text);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const daysInMonth = [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= (daysInMonth[month - 1] ?? 0);
+}
+
+/** A period date (A.3): required, a real calendar date. Its value is the ISO text, e.g. "2027-01-01". */
+export function validatePeriodStart(raw: string): FieldState<string> {
+  const text = raw.trim();
+  if (text === '') return empty({ code: 'required' });
+  return isCalendarDate(text) ? valid(text) : invalid({ code: 'invalidDate' });
+}
+
+/** The period's end date: as the start date, and on or after a valid start date (A.3). */
+export function validatePeriodEnd(raw: string, start: string): FieldState<string> {
+  const state = validatePeriodStart(raw);
+  const startText = start.trim();
+  // ISO dates of the same length sort as text in date order.
+  if (state.status === 'valid' && isCalendarDate(startText) && state.value < startText) {
+    return invalid({ code: 'endBeforeStart' });
+  }
+  return state;
+}
 export const validateCourseName = (raw: string): FieldState<string> => validateText(raw, COURSE_NAME_MAX);
 
 export function validateReturnReason(raw: string): FieldState<string> {

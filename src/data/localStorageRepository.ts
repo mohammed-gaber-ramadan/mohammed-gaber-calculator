@@ -9,13 +9,15 @@ import type {
   RepositoryResult,
   StorageProblem,
 } from '../domain';
+import { migratePlanV1ToV2 } from './migrations';
 import { parsePlanRecord } from './parsePlanRecord';
 import { samplePlans } from './sampleData';
 
 export const PLAN_KEY_PREFIX = 'tbc.plan.';
 export const SAMPLE_LOADED_KEY = 'tbc.sampleLoaded';
 export const SCHEMA_VERSION_KEY = 'tbc.schemaVersion';
-export const SCHEMA_VERSION = 1;
+/** 2: the period is a start and an end date (A.3). Version 1 data is migrated on first use. */
+export const SCHEMA_VERSION = 2;
 
 type Result<T> = RepositoryResult<T>;
 
@@ -71,6 +73,28 @@ function write(storage: Storage, items: [string, string][]): boolean {
   }
 }
 
+/**
+ * Version 1 → 2: every plan is kept; each readable one gets empty period dates in place of its period
+ * text. Plans are rewritten first and the version last, so a migration that fails part-way runs again
+ * next time (it is safe to repeat). False if the store refuses a write.
+ */
+function migrateFromV1(storage: Storage): boolean {
+  const items: [string, string][] = [];
+  for (const key of planKeys(storage)) {
+    const raw = storage.getItem(key);
+    if (raw === null) continue;
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      continue; // Unreadable before, unreadable after: left exactly as it is.
+    }
+    const migrated = migratePlanV1ToV2(value);
+    if (migrated !== value) items.push([key, JSON.stringify(migrated)]);
+  }
+  return write(storage, [...items, [SCHEMA_VERSION_KEY, String(SCHEMA_VERSION)]]);
+}
+
 const schemaItem = (): [string, string] => [SCHEMA_VERSION_KEY, String(SCHEMA_VERSION)];
 const planItem = (plan: PlanRecord): [string, string] => [keyOf(plan.id), JSON.stringify(plan)];
 
@@ -88,7 +112,11 @@ export function createLocalStorageRepository(getStorage: () => Storage | undefin
     }
     if (storage === undefined) return Promise.resolve(unavailable('unavailable'));
     try {
-      const version = storage.getItem(SCHEMA_VERSION_KEY);
+      let version = storage.getItem(SCHEMA_VERSION_KEY);
+      if (version === '1') {
+        if (!migrateFromV1(storage)) return Promise.resolve(unavailable('write-failed'));
+        version = String(SCHEMA_VERSION);
+      }
       const supported = version === null ? planKeys(storage).length === 0 : version === String(SCHEMA_VERSION);
       if (!supported) return Promise.resolve(unavailable('unsupported-schema-version'));
       return Promise.resolve(body(storage));

@@ -82,9 +82,14 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --border-width: 1px;
+  --border-width-strong: 2px;
   --focus-ring-width: 3px;
   --size-touch-target: 44px;
   --content-max-width: 72rem;
+  --size-icon: 1.25rem;
+  --size-results-column: 22rem;
+  /* Smallest height of the plan editor's bottom summary bar below 768 px; it grows with its text. */
+  --size-summary-bar: 4.5rem;
 }
 
 :root[lang='ar'] {

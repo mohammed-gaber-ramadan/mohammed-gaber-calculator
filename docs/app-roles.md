@@ -12,7 +12,7 @@ An **L&D Manager** is the person responsible for developing a team or department
 
 They can:
 
-- create a training plan with a name, a period (for example "Q1 2027"), a currency (SAR, AED, QAR, KWD, EGP or USD), a team size, a budget, and one or more courses, each with a name, a cost per learner and a number of learners;
+- create a training plan with a name, a period (a start date and an end date, for example 1 January to 31 March 2027), a currency (SAR, AED, QAR, KWD, EGP or USD), a team size, a budget, and one or more courses, each with a name, a cost per learner and a number of learners;
 - see the total cost, the cost per employee (total cost ÷ team size), the budget used and remaining, how many employees the budget covers, and the overspend amount and percentage when the plan is over budget;
 - save a plan as a Draft, edit it, delete it while it is a Draft, and submit it for approval;
 - see all of their own plans with each plan's current status and full status history, including every return reason;

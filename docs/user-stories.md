@@ -29,12 +29,12 @@ As an L&D Manager, I want to enter a team size, a currency and courses with a co
 5. Given team size 1 and one course costing 0.01 × 1 learner, when the figures update, then total cost and cost per employee both show "SAR 0.01".
 6. Given courses costing 0.10 × 1 learner and 0.20 × 1 learner, when the total is calculated, then a domain unit test finds it equal to exactly 0.30 (30 halalas), not 0.30000000000000004.
 7. Given team size 100,000 and 50 courses each costing 1,000,000 × 100,000 learners, when the figures update, then total cost shows "SAR 5,000,000,000,000.00" and cost per employee shows "SAR 50,000,000.00", with no scientific notation and no rounding error.
-8. Given an empty team size, or a team size of 0, 100,001, 2.5 or "abc", when I leave the field, then I see "Team size must be a whole number from 1 to 100,000." and the figures show "—".
+8. Given I clear the team size, or enter a team size of 0, 100,001, 2.5 or "abc", when I leave the field, then I see "Team size must be a whole number from 1 to 100,000." and the figures show "—".
 9. Given a cost per learner of 0, -5, 1,000,000.01 or "abc", when I leave the field, then I see "Cost per learner must be greater than 0 and at most 1,000,000." and the figures show "—". Given 1,000,000 exactly, then it is accepted.
 10. Given team size 25, when I enter 26 learners for a course, then I see "Learners must be a whole number from 1 to 25 (the team size)." Given 25, then it is accepted.
 11. Given Plan E, when I lower the team size to 20, then Course A's learners field (25) shows the learners error and the figures show "—". When I then set Course A's learners to 20, then the error goes away and the figures update.
 12. Given I type "١٢٠٠" into a cost per learner field, when I leave the field, then it shows "1,200" and the figures are calculated with 1,200.
-13. Given a plan in SAR with a course costing 12.50, when I change the currency to KWD, then the amounts are kept, shown with 3 decimal places and labelled KWD. Given a plan in KWD with a course costing 12.345, when I change the currency to SAR, then that field shows "Use at most 2 decimal places for SAR." until I correct it.
+13. Given a plan in SAR with a course costing 12.50, when I change the currency to KWD, then the amounts I typed are kept as typed, the amount fields are labelled KWD, and the course costs and figures are shown with 3 decimal places in KWD. Given a plan in KWD with a course costing 12.345, when I change the currency to SAR, then that field shows "Use at most 2 decimal places for SAR." until I correct it.
 
 ### S-2: Add, edit and remove courses
 
@@ -111,16 +111,16 @@ As an L&D Manager, I want a clear warning with the overspend amount and percenta
 
 **Uses:** A.3, A.4
 
-As an L&D Manager, I want to save a plan as a draft with a name and a period, and reopen it later, so that I can prepare a complete request over more than one sitting.
+As an L&D Manager, I want to save a plan as a draft with a name and a period (a start and an end date), and reopen it later, so that I can prepare a complete request over more than one sitting.
 
 **Acceptance criteria**
 
-1. Given a new plan named "Sales onboarding" for period "Q1 2027", when I save it, then I see "Draft saved", the plan appears in my plan list with status Draft, and its history has one entry, "Created", with my name and the time.
+1. Given a new plan named "Sales onboarding" for the period 1 January 2027 to 31 March 2027, when I save it, then I see "Draft saved", the plan appears in my plan list with status Draft, and its history has one entry, "Created", with my name and the time.
 2. Given a saved draft, when I sign out, sign in again and open it, then every field shows exactly what I saved.
 3. Given a draft with an empty plan name, when I save, then I see "Plan name is required." and nothing is saved.
 4. Given a draft with some empty course fields, when I save, then it is saved, and the empty fields are still empty when I reopen it.
 5. Given a draft with a field holding an invalid value, such as 26 learners for a team of 25, when I save, then I see "Fix the highlighted fields before saving." and nothing is saved.
-6. Given a period of 51 characters, when I leave the field, then I see "Period must be 50 characters or fewer."
+6. Given an end date before the start date, when I leave the end date, then I see "End date must be on or after the start date."
 7. Given I have unsaved changes, when I try to leave the plan, then I am asked "Leave without saving? Your changes will be lost." Choosing to stay keeps all my entries.
 8. Given the browser's storage is full or unavailable, when I save, then I see "Your plan could not be saved. Your entries are still here; try again." and everything I entered stays on screen.
 
@@ -445,7 +445,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 1. Given the repository and its full history, when a secret scan is run, then it finds no API keys, tokens or real passwords. The only credentials in the repository are the public demo values in A.5, labelled as such.
 2. Given the installed dependencies, when `npm audit --audit-level=high` is run, then it reports no high or critical findings.
 3. Given the production build, then every page is served with a Content Security Policy that allows scripts only from the app's own origin and does not allow `unsafe-inline` or `unsafe-eval` for scripts.
-4. Given a plan name, period, course name or return reason containing `<img src=x onerror=alert(1)>`, when it is shown on any screen, then it appears as plain text and no script runs.
+4. Given a plan name, course name or return reason containing `<img src=x onerror=alert(1)>`, when it is shown on any screen, then it appears as plain text and no script runs.
 5. Given stored data that has been edited by hand in the browser so that it is malformed, when the app loads it, then the app does not crash or run injected code. It shows "Some saved data could not be read." and keeps working with the data it can read.
 
 ---
@@ -632,14 +632,14 @@ Currency SAR, team size 25.
 | Field | Rule | Message when broken (English) |
 |---|---|---|
 | Plan name | Required, 1–100 characters after trimming spaces | "Plan name is required." / "Plan name must be 100 characters or fewer." |
-| Period | Required, 1–50 characters after trimming spaces, e.g. "Q1 2027" | "Period is required." / "Period must be 50 characters or fewer." |
+| Period | A start date and an end date, each required and a real calendar date, chosen with the browser's date picker. The end date is on or after the start date. Stored as ISO 8601 calendar dates ("2027-01-01"), with no time of day or time zone. Shown as a range for the interface language, e.g. "1 Jan 2027 – 31 Mar 2027" | "Start date is required." / "End date is required." / "Enter a valid date." / "End date must be on or after the start date." |
 | Currency | One of SAR, AED, QAR, KWD, EGP, USD. Default SAR | (chosen from a list, cannot be invalid) |
 | Team size | Whole number from 1 to 100,000 | "Team size must be a whole number from 1 to 100,000." |
 | Budget | Greater than 0, at most 1,000,000,000, at most the currency's decimal places (A.1) | "Budget must be greater than 0 and at most 1,000,000,000." / "Use at most 2 decimal places for SAR." |
 | Courses | 1 to 50 courses per plan | "Add at least one course." / "A plan can have at most 50 courses." |
 | Course name | Required, 1–100 characters after trimming spaces | "Course name is required." / "Course name must be 100 characters or fewer." |
 | Cost per learner | Greater than 0, at most 1,000,000, at most the currency's decimal places (A.1) | "Cost per learner must be greater than 0 and at most 1,000,000." / "Use at most 3 decimal places for KWD." |
-| Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." |
+| Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." / with no valid team size (A.3 #8): "Learners must be a whole number from 1 to 100,000." |
 | Return reason | 10–500 characters after trimming spaces | "Reason must be 10 to 500 characters." |
 
 1. Number fields accept Western digits (0–9), Arabic-Indic digits (٠–٩) and Extended Arabic-Indic digits (۰–۹, as typed on Persian and Urdu keyboards), and convert both Arabic-Indic forms to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid. In detail:
@@ -647,13 +647,13 @@ Currency SAR, team size 25.
    - **Grouping:** thousands separators must split the whole part into groups of 3. "1,200" and "1,200,000" are valid; "12,00", "1,2,3" and "0,500" are invalid.
    - **Whole-number fields** (team size, learners) take no decimal point: "25.0" is invalid.
    - **Amount fields** (budget, cost per learner) need a digit on both sides of a decimal point: ".5" and "5." are invalid.
-2. Each message is shown next to its field and linked to it for screen readers. Every message has an Arabic version (A.6).
+2. Each message is shown next to its field and linked to it for screen readers. Every message has an Arabic version (A.6). **When a message appears:** the figures update on every keystroke, but a field's message first appears when the user leaves a field they have changed, and from then on it updates as they type. Tabbing through an untouched field shows no message. A message caused by another field (learners above a lowered team size, or too many decimal places after a currency change) also appears at once on any field that already holds a value. Saving or submitting shows every message (A.3 #4, #5).
 3. While any field used in a calculation is invalid, the figures that depend on it show "—" and the results area shows "Fix the highlighted fields to see the results." As soon as the field is valid again, the figures reappear without reloading the page.
 4. **Saving a draft** needs only a valid plan name. Empty fields are allowed, but any field holding an invalid value blocks saving.
 5. **Submitting or resubmitting** needs every field valid, at least one course and a budget.
 6. All user-entered text is stored and shown exactly as typed, and always rendered as text, never as markup.
 7. **Text length** limits count Unicode code points after trimming spaces, so each Arabic letter or emoji counts as one character.
-8. **Which figures show "—"** (A.1 #9): an empty or invalid team size hides every figure, because learner limits depend on it. Until the team size is valid, learners are checked against the largest team size, 100,000. An empty or invalid cost per learner or learners in any course hides that course's cost and every plan figure. An empty or invalid budget hides only budget used, remaining, employees covered and overspend; total cost and cost per employee are still shown. Plan name, period and course names never hide a figure.
+8. **Which figures show "—"** (A.1 #9): an empty or invalid team size hides every figure, because learner limits depend on it. Until the team size is valid, learners are checked against the largest team size, 100,000. Their message then names that limit without "(the team size)". An empty or invalid cost per learner or learners in any course hides that course's cost and every plan figure. An empty or invalid budget hides only budget used, remaining, employees covered and overspend; total cost and cost per employee are still shown. Plan name, period and course names never hide a figure.
 
 ### A.4 Plan statuses and history
 
@@ -692,5 +692,5 @@ Currency SAR, team size 25.
 3. Both languages use Western digits (0–9) only. Arabic-Indic digits never appear in figures, dates or counters.
 4. Amounts, percentages, thousands separators and currency names or symbols use the browser's standard formatting for the interface language with Latin digits, with the decimal places from A.1.
 5. Numbers and amounts always read left to right, also inside Arabic text. User-entered text is shown in its own reading direction.
-6. **Timestamps:** every timestamp is stored as an ISO 8601 UTC string, for example "2026-12-13T01:09:00.000Z". This includes history entries, submission and decision dates, last-updated dates and the sample data. Timestamps are displayed in the browser's local time zone, using `Intl.DateTimeFormat` for the interface language with Latin digits. Sorting by date always uses the stored UTC value, never the displayed text.
+6. **Timestamps:** every timestamp is stored as an ISO 8601 UTC string, for example "2026-12-13T01:09:00.000Z". This includes history entries, submission and decision dates, last-updated dates and the sample data. Timestamps are displayed in the browser's local time zone, using `Intl.DateTimeFormat` for the interface language with Latin digits. Sorting by date always uses the stored UTC value, never the displayed text. A plan's period dates (A.3) are calendar dates, not timestamps: they are stored and shown without a time zone, so the same dates appear in every time zone.
 7. Switching language never loses anything the user has typed.

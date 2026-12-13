@@ -13,7 +13,7 @@ The roles, their jobs and every user story are in [docs/](docs/): [app-roles.md]
 
 KnowledgeCity sells online training to organisations across MENA. The buyer is usually an L&D manager who must justify a training budget to Finance or HR before anything is bought. That conversation is about numbers: cost per course and per employee, budget used, employees covered, and any overspend. A calculator that answers these instantly shortens the path from interest to an approved purchase.
 
-I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift. Planned: the calculator screens, and two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
+I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift, and every figure updates as you type. Planned: two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
 
 It could sit on KnowledgeCity's site or in its sales process as a lead tool that helps a prospect build a business case.
 
@@ -106,11 +106,12 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [02](transcripts/session-02.md) | Slice 0: Vite + React + TypeScript setup, layers and lint rules, design tokens, i18n with right-to-left, CSP, tests and CI (PR #1) |
 | [03](transcripts/session-03.md) | Slice 1: exact money, calculations and input rules in the domain layer, with unit tests (PR #2) |
 | [04](transcripts/session-04.md) | Slice 2: plan repository with the `localStorage` adapter, status workflow and access rules, sample data (PR #3) |
+| [05](transcripts/session-05.md) | Slice 3: sign-in, sign-out, role access with hash routes, demo credentials on the sign-in screen (PR #4) |
 
 ## Assumptions
 
 - No backend: plans are stored in the browser's `localStorage`, behind a repository interface that a backend API could replace.
-- Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `1`) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
+- Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `2`; version 1 data is migrated, see below) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
 - Demo people (Appendix A.5): Layla Hassan (L&D Manager), Omar Saeed (Finance/HR Approver) and Karim Nabil (a second manager with no sign-in, who owns sample plans). Sample plan dates are set relative to when the samples are first loaded.
 - Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security. The email is matched after trimming spaces and ignoring case; the password must match exactly (Appendix A.5 #9). `tbc.session` holds the signed-in person's id until sign-out, and a demo-data reset keeps it.
 - Addresses use hash routes (`#/plans`, `#/plans/<id>`, `#/approvals`), so the app works on any static host without server rewrite rules.
@@ -119,4 +120,9 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
 - Number fields accept Western or Arabic-Indic digits, "," or "٬" as the thousands separator (in groups of 3 only), and "." or "٫" as the decimal point, with a digit on both sides. Whole-number fields (team size, learners) take no decimal point. Details are in Appendix A.3 of [user-stories.md](docs/user-stories.md).
 - Text length limits count Unicode code points after trimming spaces, so an Arabic letter or an emoji counts as one character.
+- **Plan editor** (New plan, `#/plans/new`): figures update on every keystroke. A field's message first appears when you leave a field you changed, then updates as you type; a message caused by another field (learners above a lowered team size, too many decimals after a currency change) appears at once on any field that holds a value (Appendix A.3 #2). Saving and opening plans come with the manager workflow.
+- A plan's period is a start date and an end date, chosen with the browser's date picker and stored as ISO calendar dates (`2027-01-01`), with no time of day or time zone, so they read the same everywhere. The plan shows them as a range, for example "1 January – 31 March 2027". Plans saved before this change (`tbc.schemaVersion` 1, when the period was free text) are migrated the first time the app reads storage: every plan is kept, its period text is replaced by empty period dates, and version 2 is written. A plan that could not be read before stays as it is. The date picker's own look, including its digits, comes from the browser.
+- When you leave a number field it is shown with Western digits and thousands separators, keeping the decimals you typed (`١٢٠٠` becomes `1,200`; `12.50` stays `12.50`). Figures always use the currency's decimal places.
+- Below 768 px a bar at the bottom of the plan editor keeps the total cost and an over-budget marker in view, with a "See results" button; the page keeps room below its content so a focused field is never hidden behind it.
+- Going over budget, or back within it, is announced to screen readers once, after typing pauses for half a second.
 - The visual design is inspired by KnowledgeCity's public website (palette and typography). No KnowledgeCity logo or asset is used.

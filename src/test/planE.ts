@@ -4,7 +4,8 @@ import type { PlanInput } from '../domain';
 export function planE(overrides: Partial<PlanInput> = {}): PlanInput {
   return {
     name: 'Plan E',
-    period: 'Q1 2027',
+    periodStart: '2027-01-01',
+    periodEnd: '2027-03-31',
     currency: 'SAR',
     teamSize: '25',
     budget: '',
@@ -20,7 +21,8 @@ export function planE(overrides: Partial<PlanInput> = {}): PlanInput {
 export function largestPlan(budget = ''): PlanInput {
   return {
     name: 'Largest',
-    period: 'FY',
+    periodStart: '2027-01-01',
+    periodEnd: '2027-12-31',
     currency: 'SAR',
     teamSize: '100000',
     budget,
