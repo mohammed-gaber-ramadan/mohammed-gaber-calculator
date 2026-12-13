@@ -50,6 +50,24 @@ a:hover {
   border-block-end: var(--border-width) solid var(--color-divider);
 }
 
+.app-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.app-header__person {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-sm);
+}
+
+.app-header__person-name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
 .app-header__name {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -123,4 +141,103 @@ a:hover {
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-accent-strong);
+}
+
+.app-main--narrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-inline-size: 36rem;
+}
+
+.card h2 {
+  margin-block: 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field label {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--size-touch-target);
+  padding-inline: var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.form__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+  background-color: var(--color-danger-surface);
+  border-inline-start: var(--focus-ring-width) solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+
+.form .button {
+  justify-self: start;
+}
+
+/* Demo accounts (DR-3) */
+.demo-accounts__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-accounts__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-divider);
+}
+
+.card .demo-accounts__name {
+  margin-block-end: var(--space-1);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.demo-accounts__values {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.demo-accounts__values dd {
+  margin: 0;
+  color: var(--color-text);
+  unicode-bidi: isolate;
+  text-align: start;
 }

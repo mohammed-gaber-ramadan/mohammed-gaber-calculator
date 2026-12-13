@@ -5,11 +5,14 @@ import { App } from './App';
 import { useLanguage } from './i18n/LanguageContext';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { LANGUAGE_STORAGE_KEY } from './i18n/language';
+import { SessionProvider } from './session/SessionProvider';
 
 function renderApp() {
   return render(
     <LanguageProvider>
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </LanguageProvider>,
   );
 }
@@ -22,12 +25,12 @@ describe('app shell language switch', () => {
 
   it('A.6 #1: starts in English and switches the whole page to Arabic, right to left', async () => {
     renderApp();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Training Budget Calculator');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in');
     expect(document.documentElement).toHaveAttribute('dir', 'ltr');
 
     await userEvent.click(screen.getByRole('button', { name: 'العربية' }));
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('حاسبة ميزانية التدريب');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تسجيل الدخول');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('lang', 'en');
@@ -43,7 +46,7 @@ describe('app shell language switch', () => {
   it('A.6 #2: a remembered choice is used on the next visit', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ar');
     renderApp();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('حاسبة ميزانية التدريب');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تسجيل الدخول');
   });
 
   it('useLanguage outside the provider fails loudly', () => {
@@ -53,5 +56,58 @@ describe('app shell language switch', () => {
     }
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(<Orphan />)).toThrow(/LanguageProvider/);
+  });
+});
+
+describe('sign-in in the app', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    window.location.hash = '';
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+  });
+
+  it('S-12 #1, DR-3 #3, DR-1 #1: choosing the manager account and signing in lands on My plans with samples loaded', async () => {
+    renderApp();
+    await userEvent.click(screen.getByRole('button', { name: 'Use Layla Hassan’s account' }));
+    expect(screen.getByLabelText('Email')).toHaveValue('layla.manager@demo.example');
+    expect(screen.getByLabelText('Password')).toHaveValue('Demo-Manager-2026');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My plans' })).toBeVisible();
+    expect(screen.getByText('L&D Manager')).toBeVisible();
+    expect(window.location.hash).toBe('#/plans');
+    expect(localStorage.getItem('tbc.session')).toBe('manager-layla');
+    expect(localStorage.getItem('tbc.sampleLoaded')).not.toBeNull();
+  });
+
+  it('S-12 #2, #3: a wrong password keeps the email, clears the password and focuses it', async () => {
+    renderApp();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your email and password.');
+    expect(screen.getByLabelText('Email')).toHaveFocus();
+
+    await userEvent.type(screen.getByLabelText('Email'), 'layla.manager@demo.example');
+    await userEvent.type(screen.getByLabelText('Password'), 'nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByText('Email or password is incorrect.')).toBeVisible();
+    expect(screen.getByLabelText('Email')).toHaveValue('layla.manager@demo.example');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+    expect(screen.getByLabelText('Password')).toHaveFocus();
+    expect(localStorage.getItem('tbc.session')).toBeNull();
+  });
+
+  it('S-20 #3, S-12 #5: the Approver sees no access on the manager list, and sign-out returns to sign-in', async () => {
+    localStorage.setItem('tbc.session', 'approver-omar');
+    window.location.hash = '#/plans';
+    renderApp();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('You don’t have access to this page.');
+    expect(screen.getByRole('link', { name: 'Back to Awaiting decision' })).toHaveAttribute('href', '#/approvals');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in');
+    expect(localStorage.getItem('tbc.session')).toBeNull();
   });
 });
