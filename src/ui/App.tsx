@@ -92,7 +92,20 @@ function NewPlanScreen({ person }: { person: Person }) {
           plan = made.value;
           created.current = plan;
         }
-        return outcomeOf(await planService.submit(person, plan.id, plan.version, input), (next) => {
+        const submitted = await planService.submit(person, plan.id, plan.version, input);
+        if (!submitted.ok) {
+          // The Draft exists now: open it at its own address, so it is not shown as unsaved, and say
+          // that it was saved but not submitted.
+          const saved = plan;
+          return {
+            ok: true,
+            after: () => {
+              setFlash('draftSavedNotSubmitted', 'error');
+              navigate({ kind: 'plan', id: saved.id }, { replace: true });
+            },
+          };
+        }
+        return outcomeOf(submitted, (next) => {
           openPlan(next, 'planSubmitted');
         });
       }}

@@ -122,7 +122,7 @@ As an L&D Manager, I want to save a plan as a draft with a name and a period (a 
 5. Given a draft with a field holding an invalid value, such as 26 learners for a team of 25, when I save, then I see "Fix the highlighted fields before saving." and nothing is saved.
 6. Given an end date before the start date, when I leave the end date, then I see "End date must be on or after the start date."
 7. Given I have unsaved changes, when I try to leave the plan, then I am asked "Leave without saving? Your changes will be lost." Choosing to stay keeps all my entries. This covers leaving inside the app: a link, the browser's Back or Forward button, or signing out. Reloading the page or closing the tab shows the browser's own warning instead, because browsers do not allow a custom message there.
-8. Given the browser's storage is full or unavailable, when I save, then I see "Your plan could not be saved. Your entries are still here; try again." and everything I entered stays on screen.
+8. Given the browser's storage is full or unavailable, when I save, then I see "Your plan could not be saved. Your entries are still here; try again." and everything I entered stays on screen. If a new plan is saved but its submit then fails, I land on the saved Draft and see "Draft saved, but it could not be submitted. Try submitting again."
 9. Given I opened a plan and it was then changed elsewhere (for example, saved in another tab), when I save or submit it, then I see "This plan was changed elsewhere after you opened it, so your changes weren't saved. Copy anything you need, then reload to see the latest version." with a Reload button, nothing is saved, and everything I entered stays on screen (A.4 #1).
 
 ### S-7: Submit a plan for approval

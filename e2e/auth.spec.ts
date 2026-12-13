@@ -1,5 +1,7 @@
 // Slice 3: sign-in, sign-out and access (S-12, S-20, DR-3, DR-1 #1, A.5), in English and Arabic.
 import { expect, test, type Page } from '@playwright/test';
+import { ar } from '../src/ui/i18n/ar';
+import { en } from '../src/ui/i18n/en';
 import { collectPageErrors, expectNoHorizontalScroll, expectNoSeriousAxeViolations } from './helpers/page-checks';
 
 const MANAGER = { name: 'Layla Hassan', email: 'layla.manager@demo.example', password: 'Demo-Manager-2026' };
@@ -196,7 +198,10 @@ for (const language of ['en', 'ar'] as const) {
 
       await page.goto(`/#/plans/${LAYLA_DRAFT.id}`);
       await expect(heading(page)).toHaveText(LAYLA_DRAFT.name);
-      await expect(page.getByRole('button', { name: /^(approve|return|اعتماد|إعادة)/i })).toHaveCount(0);
+      // Any button naming approve or return, except the manager's own Submit and Resubmit (slice 5).
+      const own = [en.submitForApproval, en.resubmitForApproval, ar.submitForApproval, ar.resubmitForApproval];
+      const names = await page.getByRole('button').evaluateAll((buttons) => buttons.map((b) => b.textContent.trim()));
+      expect(names.filter((name) => !own.includes(name) && /approve|return|اعتماد|إعادة/i.test(name))).toEqual([]);
     });
 
     test('S-12 #8, S-20 #5: the manager opening an Approver address sees no access and a link back to My plans', async ({

@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react';
 import type { Person, PlanRecord } from '../../domain';
 import { canEdit } from '../../workflow';
 import { takeFlash } from '../flash';
-import type { MessageKey } from '../i18n/en';
 import { useLanguage } from '../i18n/LanguageContext';
 import { planService } from '../services';
 import { PlanEditor } from './plan-editor/PlanEditor';
@@ -21,7 +20,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
   const { t } = useLanguage();
   const headingId = useId();
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
-  const [arrival] = useState<MessageKey | null>(() => takeFlash());
+  const [arrival] = useState(() => takeFlash());
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -88,7 +87,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
       );
     }
 
-    const message = submitted ? 'planSubmitted' : arrival;
+    const message = submitted ? 'planSubmitted' : arrival?.kind === 'status' ? arrival.key : null;
     return (
       <PlanView
         plan={plan}

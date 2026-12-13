@@ -58,20 +58,27 @@ export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   useEffect(() => {
     let shown = window.location.hash;
+    const show = (target: string) => {
+      shown = target;
+      setRoute(parseRoute(target));
+    };
     const update = () => {
       const target = window.location.hash;
       if (target === shown) return;
-      // S-6 #7: leaving a plan with unsaved changes asks first. The address goes back to the plan while
-      // the question is open (replaceState fires no hashchange), and moves on only if the user leaves.
+      // S-6 #7: leaving a plan with unsaved changes asks first. The current history entry (the one a link
+      // added, or the one Back or Forward moved to) shows the plan's address while the question is open;
+      // replaceState fires no hashchange. Leave puts the target back in that same entry, so the history
+      // ends up exactly as the link or the Back button left it, with no extra entry.
       if (hasUnsavedChanges()) {
         window.history.replaceState(window.history.state, '', shown);
         void confirmLeave().then((leave) => {
-          if (leave) window.location.hash = target;
+          if (!leave) return;
+          window.history.replaceState(window.history.state, '', target);
+          show(target);
         });
         return;
       }
-      shown = target;
-      setRoute(parseRoute(target));
+      show(target);
     };
     window.addEventListener('hashchange', update);
     return () => {

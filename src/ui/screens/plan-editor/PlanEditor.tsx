@@ -30,7 +30,7 @@ import { ResultsPanel } from './ResultsPanel';
 import { SummaryBar } from './SummaryBar';
 
 /** What a save or submit came to. `after` runs once the editor has recorded the save (e.g. to move on). */
-export type ActionOutcome = { ok: true; after?: () => void } | { ok: false; problem: 'storage' | 'conflict' };
+export type ActionOutcome = { ok: true; after?: () => void } | { ok: false; problem: 'storage' | 'conflict' | 'invalid' };
 
 interface PlanEditorProps {
   heading: string;
@@ -41,7 +41,7 @@ interface PlanEditorProps {
   /** Shown below the form, e.g. the plan's history. */
   footer?: ReactNode;
   /** A message to show on arrival, e.g. "Draft saved" after a new plan moved to its own address. */
-  initialMessage?: MessageKey | null;
+  initialMessage?: FormMessage;
   /** Resubmit wording for a Returned plan (S-11 #3). */
   resubmit?: boolean;
   onSave?: (input: PlanInput) => Promise<ActionOutcome>;
@@ -89,7 +89,7 @@ export function PlanEditor({
   }, [input]);
   useEffect(() => registerUnsavedCheck(() => currentText.current !== savedText.current), []);
 
-  const [message, setMessage] = useState<FormMessage>(initialMessage ? { kind: 'status', key: initialMessage } : null);
+  const [message, setMessage] = useState<FormMessage>(initialMessage);
   const [busy, setBusy] = useState(false);
   const [confirmingSubmit, setConfirmingSubmit] = useState(false);
 
@@ -184,7 +184,8 @@ export function PlanEditor({
     setBusy(false);
     if (!outcome.ok) {
       // S-6 #8, #9: nothing is saved and every entry stays on screen.
-      setMessage({ kind: 'error', key: outcome.problem === 'conflict' ? 'planConflict' : 'saveFailed' });
+      const failure = { conflict: 'planConflict', storage: 'saveFailed', invalid: 'fixBeforeSubmitting' } as const;
+      setMessage({ kind: 'error', key: failure[outcome.problem] });
       return;
     }
     savedText.current = JSON.stringify(sent);
@@ -194,7 +195,8 @@ export function PlanEditor({
 
   const save = () => {
     if (!onSave || busy || blocked('save')) return;
-    void run(onSave, 'draftSaved');
+    // S-11 #2: a Returned plan stays Returned, so its save is not called a draft.
+    void run(onSave, resubmit ? 'changesSaved' : 'draftSaved');
   };
 
   const submit = () => {
@@ -382,7 +384,7 @@ export function PlanEditor({
               <div className="plan-editor__buttons">
                 {onSave && (
                   <button type="button" className="button button--secondary" disabled={busy} onClick={save}>
-                    {t('saveDraft')}
+                    {t(resubmit ? 'saveChanges' : 'saveDraft')}
                   </button>
                 )}
                 {onSubmit && (

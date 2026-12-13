@@ -12,5 +12,11 @@ export function outcomeOf(result: ServiceResult<PlanRecord>, onSaved: (plan: Pla
       },
     };
   }
-  return { ok: false, problem: result.error.kind === 'storage-unavailable' ? 'storage' : 'conflict' };
+  const { error } = result;
+  if (error.kind === 'storage-unavailable') return { ok: false, problem: 'storage' };
+  // A rule the editor did not catch: not a change made elsewhere, so the user is not told to reload.
+  if (error.kind === 'refused' && (error.refusal === 'invalid-plan' || error.refusal === 'reason-invalid')) {
+    return { ok: false, problem: 'invalid' };
+  }
+  return { ok: false, problem: 'conflict' };
 }

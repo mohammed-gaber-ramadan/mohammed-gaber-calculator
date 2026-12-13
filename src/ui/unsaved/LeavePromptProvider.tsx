@@ -22,7 +22,11 @@ export function LeavePromptProvider({ children }: { children: ReactNode }) {
         }),
     );
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (hasUnsavedChanges()) event.preventDefault();
+      if (!hasUnsavedChanges()) return;
+      event.preventDefault();
+      // Older Safari shows its warning only when returnValue is set.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated
+      event.returnValue = '';
     };
     window.addEventListener('beforeunload', beforeUnload);
     return () => {

@@ -132,7 +132,7 @@ for (const language of ['en', 'ar'] as const) {
     async function expectReadOnly(page: Page) {
       await expect(page.getByRole('textbox')).toHaveCount(0);
       await expect(page.getByRole('combobox')).toHaveCount(0);
-      for (const name of [t.saveDraft, t.submitForApproval, t.resubmitForApproval]) {
+      for (const name of [t.saveDraft, t.saveChanges, t.submitForApproval, t.resubmitForApproval]) {
         await expect(button(page, name)).toHaveCount(0);
       }
       await expect(page.getByRole('button', { name: /delete/i })).toHaveCount(0);
@@ -256,6 +256,21 @@ for (const language of ['en', 'ar'] as const) {
       expect(await browserWarning).toBe('beforeunload');
     });
 
+    test('S-6 #7: Leave after Back goes back without adding a history entry', async ({ page }) => {
+      await start(page);
+      await page.goto('/#/plans');
+      await page.getByRole('link', { name: t.newPlanHeading }).first().click();
+      await planName(page).fill('Unsaved plan');
+      await page.goBack();
+      await button(page, t.leave).click();
+      await expect(page).toHaveURL(/#\/plans$/);
+      await expect(heading(page)).toHaveText(t.myPlansHeading);
+      // The New plan entry is still the next one, as after an ordinary Back.
+      await page.goForward();
+      await expect(page).toHaveURL(/#\/plans\/new$/);
+      await expect(heading(page)).toHaveText(t.newPlanHeading);
+    });
+
     test('S-6 #7: signing out with unsaved changes asks first, and Leave signs out', async ({ page }) => {
       await start(page);
       await page.goto('/#/plans/new');
@@ -282,6 +297,26 @@ for (const language of ['en', 'ar'] as const) {
       await expect(page).toHaveURL(/#\/plans\/new$/);
       await expect(planName(page)).toHaveValue(PLAN_E.name);
       await expect(budget(page)).toHaveValue('40,000');
+    });
+
+    test('S-6 #8: a new plan saved but not submitted opens as its Draft and says it was not submitted', async ({ page }) => {
+      await start(page);
+      await page.goto('/#/plans/new');
+      await typePlan(page, PLAN_E);
+      // The first plan write (create) succeeds; the second (submit) fails, as if storage filled up.
+      await page.evaluate(() => {
+        const setItem = Storage.prototype.setItem.bind(localStorage);
+        let writes = 0;
+        Storage.prototype.setItem = function (key: string, value: string) {
+          if (key.startsWith('tbc.plan.') && ++writes > 1) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+          setItem(key, value);
+        };
+      });
+      await button(page, t.submitForApproval).click();
+      await expect(errorMessage(page)).toHaveText(t.draftSavedNotSubmitted);
+      await expect(page).toHaveURL(/#\/plans\/(?!new)[^/]+$/);
+      await expect(page.getByTestId('plan-status')).toHaveText(t.statusDraft);
+      await expect(planName(page)).toHaveValue(PLAN_E.name);
     });
 
     test('S-6 #9, A.4 #1: a plan changed elsewhere after it was opened is not saved; Reload shows the latest', async ({
@@ -521,8 +556,9 @@ for (const language of ['en', 'ar'] as const) {
       await signInAsLayla(page);
       await page.goto('/#/plans/sample-layla-returned');
       await enter(learners(page, 2), '4');
-      await button(page, t.saveDraft).click();
-      await expect(statusMessage(page)).toHaveText(t.draftSaved);
+      await expect(button(page, t.saveDraft)).toHaveCount(0);
+      await button(page, t.saveChanges).click();
+      await expect(statusMessage(page)).toHaveText(t.changesSaved);
       await page.reload();
       await expect(page.getByTestId('plan-status')).toHaveText(t.statusReturned);
       await expect(learners(page, 2)).toHaveValue('4');
