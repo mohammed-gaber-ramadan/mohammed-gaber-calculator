@@ -301,7 +301,8 @@ Every Claude Code session is in [transcripts/](transcripts/):
 | [07](transcripts/session-07.md) | Slice 5: save, submit, list and resubmit plans (S-6, S-7, S-9, S-10, S-11), conflict detection, leave prompt (PR #6) |
 | [08](transcripts/session-08.md) | Slice 6: Approver lists, plan review, approve and return (S-15 to S-19) (PR #7) |
 | [09](transcripts/session-09.md) | Slice 7: "How to use" guide for each role (GR-1), Arabic end to end (S-13, S-21), delete a draft (S-8) (PR #8) |
-| 10 | Slice 8: final checks (768 px, 200% zoom, 44 px touch targets, keyboard only, secret scan, audit), statuses, README and screenshots (the slice 8 PR). Its transcript is added in a small follow-up PR after that one. |
+| [10](transcripts/session-10.md) | Slice 8: final checks (768 px, 200% zoom, 44 px touch targets, keyboard only, secret scan, audit), statuses, README and screenshots (PR #9) |
+| 11 | Housekeeping: added the session 10 transcript. This session only added that transcript, so its own transcript isn't included. |
 
 ## CI
 
