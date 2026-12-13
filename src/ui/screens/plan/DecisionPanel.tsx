@@ -46,6 +46,13 @@ export function DecisionPanel({
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set when a press starts on Cancel or Return plan. The field's blur then shows no message, because the
+  // message would push the buttons down before the press ends and the click would miss. The button's own
+  // handler decides instead: Return plan shows the message, Cancel discards the reason.
+  const pressingButton = useRef(false);
+  const pressStart = () => {
+    pressingButton.current = true;
+  };
 
   // S-18 #7: a typed, unconfirmed reason counts as unsaved, so leaving asks first (as in S-6 #7).
   const reasonText = useRef(reason);
@@ -160,7 +167,9 @@ export function DecisionPanel({
               }}
               onBlur={() => {
                 // A.3 #2: the message first appears when the user leaves a field they have changed.
-                if (reason !== '') setTouched(true);
+                const toButton = pressingButton.current;
+                pressingButton.current = false;
+                if (reason !== '' && !toButton) setTouched(true);
               }}
             />
             {/* S-18 #1: a live counter of the characters that count (A.3 #7). Numbers read left to right. */}
@@ -179,14 +188,22 @@ export function DecisionPanel({
             )}
           </div>
           <div className="plan-editor__buttons">
-            <button type="button" className="button button--secondary" disabled={busy} onClick={cancelReturn}>
+            <button
+              type="button"
+              className="button button--secondary"
+              disabled={busy}
+              onPointerDown={pressStart}
+              onClick={cancelReturn}
+            >
               {t('cancel')}
             </button>
             <button
               type="button"
               className="button button--primary"
               disabled={busy}
+              onPointerDown={pressStart}
               onClick={() => {
+                pressingButton.current = false;
                 void confirmReturn();
               }}
             >
