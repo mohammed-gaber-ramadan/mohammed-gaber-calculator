@@ -302,7 +302,7 @@ Every Claude Code session is in [transcripts/](transcripts/):
 | [08](transcripts/session-08.md) | Slice 6: Approver lists, plan review, approve and return (S-15 to S-19) (PR #7) |
 | [09](transcripts/session-09.md) | Slice 7: "How to use" guide for each role (GR-1), Arabic end to end (S-13, S-21), delete a draft (S-8) (PR #8) |
 | [10](transcripts/session-10.md) | Slice 8: final checks (768 px, 200% zoom, 44 px touch targets, keyboard only, secret scan, audit), statuses, README and screenshots (PR #9) |
-| 11 | Housekeeping: added the session 10 transcript. This session only added that transcript, so its own transcript isn't included. |
+| 11 | Housekeeping: added the session 10 transcript (PR #10) and this final README note. Its transcript is included. |
 
 ## CI
 
@@ -421,6 +421,7 @@ Which browsers run depends on the trigger:
   - Real authentication with organisation accounts is planned story S-22 in [user-stories.md](docs/user-stories.md).
 - **Reset demo data (DR-2) is not built.** Clear the site's storage to start again.
 - **Lighthouse was not run.** In slice 8 the Lighthouse criterion moved out of GR-5 (performance) into a new planned item, GR-7, so GR-5 now covers only the 50-course speed check. This change to the requirements doc was made at the author's request.
+- 'Employees covered' shows how many employees the budget could cover at the plan's cost per employee. It is budget capacity, not the number of employees actually enrolled; a clearer label is a planned improvement.
 - **Not verified:**
   - a real 200% browser zoom (a 640 × 400 viewport stands in for it);
   - real touch devices;
