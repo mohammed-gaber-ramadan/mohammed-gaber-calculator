@@ -152,6 +152,13 @@ export const en = {
   lastUpdatedLabel: 'Last updated',
   planListLabel: 'Your plans',
 
+  // Delete a draft (S-8)
+  deleteDraft: 'Delete draft',
+  deleteDraftConfirm: 'Delete this draft? This cannot be undone.',
+  deleteConfirm: 'Delete',
+  draftDeleted: 'Draft deleted',
+  deleteFailed: 'The draft could not be deleted. Try again.',
+
   // Approver workflow (S-15 to S-19)
   decidedHeading: 'Decided',
   approvalListsLabel: 'Plan lists',

@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { evaluatePlan, PLAN_STATUSES, type Person, type PlanRecord } from '../../../domain';
 import { filterByStatus, sortNewestFirst, type StatusFilter } from '../../../workflow';
+import { takeFlash } from '../../flash';
 import { formatAmount, formatDate, formatPeriod } from '../../format';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { hrefOf } from '../../routing';
@@ -18,6 +19,8 @@ export function MyPlansScreen({ person }: { person: Person }) {
   const filterId = useId();
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const [filter, setFilter] = useState<StatusFilter>('all');
+  // S-8 #1: "Draft deleted" after a draft was deleted.
+  const [arrival] = useState(() => takeFlash());
 
   useEffect(() => {
     let current = true;
@@ -49,6 +52,9 @@ export function MyPlansScreen({ person }: { person: Person }) {
           {t('myPlansHeading')}
         </h1>
         {newPlan}
+      </div>
+      <div role="status" data-testid="list-status-message">
+        {arrival && <p className={`notice notice--${arrival.kind === 'error' ? 'error' : 'success'}`}>{t(arrival.key)}</p>}
       </div>
 
       {loaded.state === 'loading' && <p>{t('loading')}</p>}

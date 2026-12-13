@@ -145,6 +145,12 @@ export const ar: Messages = {
   lastUpdatedLabel: 'آخر تحديث',
   planListLabel: 'خططك',
 
+  deleteDraft: 'حذف المسودة',
+  deleteDraftConfirm: 'هل تريد حذف هذه المسودة؟ لا يمكن التراجع عن ذلك.',
+  deleteConfirm: 'حذف',
+  draftDeleted: 'تم حذف المسودة',
+  deleteFailed: 'تعذّر حذف المسودة. حاول مرة أخرى.',
+
   decidedHeading: 'تم البت فيها',
   approvalListsLabel: 'قوائم الخطط',
   awaitingListLabel: 'الخطط بانتظار قرارك',
