@@ -466,6 +466,8 @@ These help reviewers try the app. They serve no job.
 2. Given the sample plans, then the demo L&D Manager has at least one plan in each status: Draft, Submitted, Approved and Returned. The second manager has at least one Draft and at least one Submitted plan.
 3. Given the sample plans, then at least one Submitted plan is over budget, at least one is within budget, at least one uses a currency other than SAR, and at least one has a history with more than one round (returned and then resubmitted).
 4. Given the sample data has already been loaded and changed, when anyone signs in again, then the sample data is not loaded a second time and the changes are kept.
+5. Given the sample plans, then every timestamp in them is set relative to the moment the data was first loaded (for example, submitted 3 days earlier) and stored as a UTC ISO 8601 string (A.6 #6).
+6. Given the sample plans, then at least one plan has an Arabic plan name and Arabic course names, and they are shown in their own reading direction (A.6 #5).
 
 ### DR-2: Reset demo data
 
@@ -673,7 +675,7 @@ Currency SAR, team size 25.
 
 ### A.5 Accounts and access
 
-1. There are two static demo accounts: one L&D Manager and one Finance/HR Approver. A second manager owns sample plans but has no account.
+1. There are two static demo accounts: one L&D Manager, **Layla Hassan** (`layla.manager@demo.example`), and one Finance/HR Approver, **Omar Saeed** (`omar.approver@demo.example`). A second manager, **Karim Nabil**, owns sample plans but has no account. `.example` is a reserved domain, so no real mailbox is named. The passwords are set in slice 3 (DR-3).
 2. Their credentials are public demo values. They are shown on the sign-in screen and in the README, labelled "Public demo credentials, not secret".
 3. **Who sees what:** an L&D Manager sees only their own plans, in every status. The Approver sees every plan that is not a Draft, from every manager.
 4. **Not signed in:** any address shows the sign-in screen and no plan data.
