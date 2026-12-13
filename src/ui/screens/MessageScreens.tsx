@@ -10,7 +10,9 @@ function Card({ heading, children }: { heading: string; children?: React.ReactNo
   return (
     <main className="app-main">
       <section className="card" aria-labelledby={id}>
-        <h1 id={id}>{heading}</h1>
+        <h1 id={id} tabIndex={-1}>
+          {heading}
+        </h1>
         {children}
       </section>
     </main>

@@ -20,6 +20,15 @@ describe('session store (A.5 #7, #9)', () => {
     expect(storage.getItem(SESSION_KEY)).toBeNull();
   });
 
+  it('A.5 #7: if removing is refused at sign-out, the stored value still reads as signed out', () => {
+    const storage = new MemoryStorage();
+    const store = createSessionStore(() => storage);
+    store.write(DEMO_MANAGER);
+    storage.failRemoves = true;
+    store.clear();
+    expect(store.read()).toBeNull();
+  });
+
   it('GR-6 #5: an edited or unknown value means signed out, including a person with no sign-in', () => {
     const storage = new MemoryStorage();
     const store = createSessionStore(() => storage);

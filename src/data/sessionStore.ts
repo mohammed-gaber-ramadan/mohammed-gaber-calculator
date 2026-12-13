@@ -37,7 +37,12 @@ export function createSessionStore(getStorage: () => Storage | undefined = brows
     },
     clear: () => {
       guarded((storage) => {
-        storage.removeItem(SESSION_KEY);
+        try {
+          storage.removeItem(SESSION_KEY);
+        } catch {
+          // If removing is refused, an empty value still reads as signed out after a reload.
+          storage.setItem(SESSION_KEY, '');
+        }
       }, undefined);
     },
   };

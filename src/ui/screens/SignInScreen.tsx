@@ -14,6 +14,8 @@ export function SignInScreen() {
   const [password, setPassword] = useState('');
   // The problem is kept as a code, so its message follows a language switch (A.6 #7).
   const [problem, setProblem] = useState<Problem>(null);
+  // Counts failed attempts: the alert is remounted each time, so a repeated message is announced again.
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -27,6 +29,7 @@ export function SignInScreen() {
     setBusy(false);
     if (result.ok) return;
     setProblem(result.reason);
+    setAttempt((count) => count + 1);
     if (result.reason === 'incorrect') {
       // S-12 #2: the email stays, the password is cleared.
       setPassword('');
@@ -36,17 +39,21 @@ export function SignInScreen() {
     }
   }
 
-  const describedBy = problem ? ids.error : undefined;
+  // Mark only the fields with a problem: both when the pair is wrong, only the empty ones when empty.
+  const emailInvalid = problem === 'incorrect' || (problem === 'empty' && email.trim() === '');
+  const passwordInvalid = problem === 'incorrect' || (problem === 'empty' && password === '');
 
   return (
     <main className="app-main app-main--narrow">
       <section className="card" aria-labelledby={ids.heading}>
-        <h1 id={ids.heading}>{t('signInHeading')}</h1>
+        <h1 id={ids.heading} tabIndex={-1}>
+          {t('signInHeading')}
+        </h1>
         <p>{t('signInIntro')}</p>
 
         <form className="form" noValidate onSubmit={(event) => void submit(event)}>
           {problem && (
-            <p id={ids.error} className="form__error" role="alert">
+            <p key={attempt} id={ids.error} className="form__error" role="alert">
               {t(problem === 'empty' ? 'signInEmpty' : 'signInIncorrect')}
             </p>
           )}
@@ -59,8 +66,8 @@ export function SignInScreen() {
               dir="ltr"
               autoComplete="username"
               value={email}
-              aria-invalid={problem ? true : undefined}
-              aria-describedby={describedBy}
+              aria-invalid={emailInvalid || undefined}
+              aria-describedby={emailInvalid ? ids.error : undefined}
               onChange={(event) => {
                 setEmail(event.target.value);
               }}
@@ -75,8 +82,8 @@ export function SignInScreen() {
               dir="ltr"
               autoComplete="current-password"
               value={password}
-              aria-invalid={problem ? true : undefined}
-              aria-describedby={describedBy}
+              aria-invalid={passwordInvalid || undefined}
+              aria-describedby={passwordInvalid ? ids.error : undefined}
               onChange={(event) => {
                 setPassword(event.target.value);
               }}
@@ -108,6 +115,8 @@ export function SignInScreen() {
               <button
                 type="button"
                 className="button button--secondary"
+                // The spoken name is the plain sentence; the visible one isolates the name (below).
+                aria-label={t('useAccount').replace('{name}', () => account.person.name)}
                 onClick={() => {
                   // DR-3 #3: fills both fields; the user then signs in.
                   setEmail(account.email);
@@ -116,7 +125,10 @@ export function SignInScreen() {
                   emailRef.current?.focus();
                 }}
               >
-                {t('useAccount').replace('{name}', account.person.name)}
+                {/* The name is isolated so it keeps its own direction in Arabic (A.6 #5). */}
+                {t('useAccount')
+                  .split('{name}')
+                  .flatMap((part, index) => (index === 0 ? [part] : [<bdi key={index}>{account.person.name}</bdi>, part]))}
               </button>
             </li>
           ))}

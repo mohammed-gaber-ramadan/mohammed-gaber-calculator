@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -96,6 +96,40 @@ describe('sign-in in the app', () => {
     expect(screen.getByLabelText('Password')).toHaveValue('');
     expect(screen.getByLabelText('Password')).toHaveFocus();
     expect(localStorage.getItem('tbc.session')).toBeNull();
+  });
+
+  it('S-12 #3, GR-4 #4: only the empty field is marked, and a repeated error is a new alert', async () => {
+    renderApp();
+    await userEvent.type(screen.getByLabelText('Email'), 'layla.manager@demo.example');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter your email and password.');
+
+    const first = screen.getByRole('alert');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(screen.getByRole('alert')).not.toBe(first);
+  });
+
+  it('GR-4 #2: after sign-in, focus moves to the new screen heading', async () => {
+    renderApp();
+    await userEvent.click(screen.getByRole('button', { name: 'Use Omar Saeed’s account' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Awaiting decision' });
+    expect(heading).toHaveFocus();
+  });
+
+  it('S-12 #5: signing out in another tab signs this tab out too', () => {
+    localStorage.setItem('tbc.session', 'manager-layla');
+    window.location.hash = '#/plans';
+    renderApp();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('My plans');
+
+    localStorage.removeItem('tbc.session');
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'tbc.session' }));
+    });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sign in');
   });
 
   it('S-20 #3, S-12 #5: the Approver sees no access on the manager list, and sign-out returns to sign-in', async () => {

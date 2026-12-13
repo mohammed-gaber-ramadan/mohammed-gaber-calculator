@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Person } from '../domain';
 import { canOpenScreen, startScreenOf, type Screen } from '../workflow';
 import { AppHeader } from './AppHeader';
-import { navigate, useRoute, type Route } from './routing';
+import { hrefOf, navigate, useRoute, type Route } from './routing';
 import { NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
 import { PlanScreen } from './screens/PlanScreen';
 import { SignInScreen } from './screens/SignInScreen';
@@ -23,6 +23,16 @@ export function App() {
   useEffect(() => {
     if (person && atStart) navigate({ kind: 'screen', screen: startScreenOf(person.role) }, { replace: true });
   }, [person, atStart]);
+
+  // GR-4 #2: after sign-in, sign-out or a change of screen, focus goes to the new screen's heading,
+  // so keyboard and screen-reader users start there. The first load keeps the browser's focus.
+  const where = person ? `${person.id} ${hrefOf(route)}` : 'signed-out';
+  const shownWhere = useRef(where);
+  useEffect(() => {
+    if (shownWhere.current === where) return;
+    shownWhere.current = where;
+    document.querySelector<HTMLElement>('main h1')?.focus();
+  }, [where]);
 
   return (
     <>

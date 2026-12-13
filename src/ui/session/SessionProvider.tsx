@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Person } from '../../domain';
-import { DEMO_ACCOUNTS } from '../../data';
+import { DEMO_ACCOUNTS, SESSION_KEY } from '../../data';
 import { signIn as checkCredentials, startScreenOf } from '../../workflow';
 import { navigate } from '../routing';
 import { repository, sessionStore } from '../services';
@@ -29,6 +29,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     sessionStore.clear();
     setPerson(null);
     navigate({ kind: 'sign-in' }, { replace: true });
+  }, []);
+
+  // Signing in or out in another tab changes this tab too, so no tab keeps showing plan data.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SESSION_KEY || event.key === null) setPerson(sessionStore.read());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   const value = useMemo<SessionContextValue>(() => ({ person, signIn, signOut }), [person, signIn, signOut]);
