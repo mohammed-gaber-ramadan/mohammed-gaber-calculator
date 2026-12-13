@@ -111,16 +111,16 @@ As an L&D Manager, I want a clear warning with the overspend amount and percenta
 
 **Uses:** A.3, A.4
 
-As an L&D Manager, I want to save a plan as a draft with a name and a period, and reopen it later, so that I can prepare a complete request over more than one sitting.
+As an L&D Manager, I want to save a plan as a draft with a name and a period (a start and an end date), and reopen it later, so that I can prepare a complete request over more than one sitting.
 
 **Acceptance criteria**
 
-1. Given a new plan named "Sales onboarding" for period "Q1 2027", when I save it, then I see "Draft saved", the plan appears in my plan list with status Draft, and its history has one entry, "Created", with my name and the time.
+1. Given a new plan named "Sales onboarding" for the period 1 January 2027 to 31 March 2027, when I save it, then I see "Draft saved", the plan appears in my plan list with status Draft, and its history has one entry, "Created", with my name and the time.
 2. Given a saved draft, when I sign out, sign in again and open it, then every field shows exactly what I saved.
 3. Given a draft with an empty plan name, when I save, then I see "Plan name is required." and nothing is saved.
 4. Given a draft with some empty course fields, when I save, then it is saved, and the empty fields are still empty when I reopen it.
 5. Given a draft with a field holding an invalid value, such as 26 learners for a team of 25, when I save, then I see "Fix the highlighted fields before saving." and nothing is saved.
-6. Given a period of 51 characters, when I leave the field, then I see "Period must be 50 characters or fewer."
+6. Given an end date before the start date, when I leave the end date, then I see "End date must be on or after the start date."
 7. Given I have unsaved changes, when I try to leave the plan, then I am asked "Leave without saving? Your changes will be lost." Choosing to stay keeps all my entries.
 8. Given the browser's storage is full or unavailable, when I save, then I see "Your plan could not be saved. Your entries are still here; try again." and everything I entered stays on screen.
 
@@ -445,7 +445,7 @@ These apply across the app, not to one job. Every story marked Implemented must 
 1. Given the repository and its full history, when a secret scan is run, then it finds no API keys, tokens or real passwords. The only credentials in the repository are the public demo values in A.5, labelled as such.
 2. Given the installed dependencies, when `npm audit --audit-level=high` is run, then it reports no high or critical findings.
 3. Given the production build, then every page is served with a Content Security Policy that allows scripts only from the app's own origin and does not allow `unsafe-inline` or `unsafe-eval` for scripts.
-4. Given a plan name, period, course name or return reason containing `<img src=x onerror=alert(1)>`, when it is shown on any screen, then it appears as plain text and no script runs.
+4. Given a plan name, course name or return reason containing `<img src=x onerror=alert(1)>`, when it is shown on any screen, then it appears as plain text and no script runs.
 5. Given stored data that has been edited by hand in the browser so that it is malformed, when the app loads it, then the app does not crash or run injected code. It shows "Some saved data could not be read." and keeps working with the data it can read.
 
 ---
@@ -632,7 +632,7 @@ Currency SAR, team size 25.
 | Field | Rule | Message when broken (English) |
 |---|---|---|
 | Plan name | Required, 1–100 characters after trimming spaces | "Plan name is required." / "Plan name must be 100 characters or fewer." |
-| Period | Required, 1–50 characters after trimming spaces, e.g. "Q1 2027" | "Period is required." / "Period must be 50 characters or fewer." |
+| Period | A start date and an end date, each required and a real calendar date, chosen with the browser's date picker. The end date is on or after the start date. Stored as ISO 8601 calendar dates ("2027-01-01"), with no time of day or time zone. Shown as a range for the interface language, e.g. "1 Jan 2027 – 31 Mar 2027" | "Start date is required." / "End date is required." / "Enter a valid date." / "End date must be on or after the start date." |
 | Currency | One of SAR, AED, QAR, KWD, EGP, USD. Default SAR | (chosen from a list, cannot be invalid) |
 | Team size | Whole number from 1 to 100,000 | "Team size must be a whole number from 1 to 100,000." |
 | Budget | Greater than 0, at most 1,000,000,000, at most the currency's decimal places (A.1) | "Budget must be greater than 0 and at most 1,000,000,000." / "Use at most 2 decimal places for SAR." |
@@ -692,5 +692,5 @@ Currency SAR, team size 25.
 3. Both languages use Western digits (0–9) only. Arabic-Indic digits never appear in figures, dates or counters.
 4. Amounts, percentages, thousands separators and currency names or symbols use the browser's standard formatting for the interface language with Latin digits, with the decimal places from A.1.
 5. Numbers and amounts always read left to right, also inside Arabic text. User-entered text is shown in its own reading direction.
-6. **Timestamps:** every timestamp is stored as an ISO 8601 UTC string, for example "2026-12-13T01:09:00.000Z". This includes history entries, submission and decision dates, last-updated dates and the sample data. Timestamps are displayed in the browser's local time zone, using `Intl.DateTimeFormat` for the interface language with Latin digits. Sorting by date always uses the stored UTC value, never the displayed text.
+6. **Timestamps:** every timestamp is stored as an ISO 8601 UTC string, for example "2026-12-13T01:09:00.000Z". This includes history entries, submission and decision dates, last-updated dates and the sample data. Timestamps are displayed in the browser's local time zone, using `Intl.DateTimeFormat` for the interface language with Latin digits. Sorting by date always uses the stored UTC value, never the displayed text. A plan's period dates (A.3) are calendar dates, not timestamps: they are stored and shown without a time zone, so the same dates appear in every time zone.
 7. Switching language never loses anything the user has typed.
