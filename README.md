@@ -11,9 +11,11 @@ The roles, their jobs and every user story are in [docs/](docs/): [app-roles.md]
 
 ## Why this calculator
 
-> _Draft by Claude, for the author to edit._
+KnowledgeCity sells online training to organisations across MENA. The buyer is usually an L&D manager who must justify a training budget to Finance or HR before anything is bought. That conversation is about numbers: cost per course and per employee, budget used, employees covered, and any overspend. A calculator that answers these instantly shortens the path from interest to an approved purchase.
 
-KnowledgeCity's buyers are L&D and HR teams in the Middle East and North Africa. Before they buy training, they have to answer two questions: what will it cost, and does it fit the budget? A training budget calculator answers both. It turns the question into a real workflow between two roles: a manager who proposes and an approver who decides. It also exercises the details that matter in the region: exact money in several Gulf currencies (including KWD's 3 decimal places), and a full Arabic, right-to-left interface.
+I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift. Planned: the calculator screens, and two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
+
+It could sit on KnowledgeCity's site or in its sales process as a lead tool that helps a prospect build a business case.
 
 ## Prerequisites
 
@@ -45,8 +47,16 @@ npm run dev
 | `npm run test:coverage` | Unit tests with coverage (domain layer must reach 90%) |
 | `npm run build` | Production build into `dist/` (adds the Content Security Policy) |
 | `npm run preview` | Serve the production build at http://localhost:4173 |
-| `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium, Firefox and WebKit at 1280 px, and Chromium at 360 px. Needs the Playwright browsers. |
+| `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium and WebKit at 1280 px, Chromium at 360 px, and Firefox at 1280 px in CI (see below). Needs the Playwright browsers. |
 | `npm run check` | Runs `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e`, in that order, and stops at the first failure. Needs the Playwright browsers. |
+
+**Firefox runs in CI only, by default.** It doesn't launch on the author's Windows machine (`browserType.launch: spawn UNKNOWN`), so `playwright.config.ts` adds the Firefox project only when `CI` is set (as it is in GitHub Actions) or when `E2E_FIREFOX=1`. Locally, `npm run test:e2e` and `npm run check` run Chromium at 1280 and 360 px and WebKit. To include Firefox on a machine where it launches:
+
+```bash
+E2E_FIREFOX=1 npm run test:e2e
+```
+
+In PowerShell: `$env:E2E_FIREFOX='1'; npm run test:e2e`.
 
 ### Dependency audit
 
@@ -70,11 +80,23 @@ Added in slice 3 (DR-3), labelled "Public demo credentials, not secret".
 
 - **AI tool and model:** Claude Code (desktop app, Code tab), Opus 5.5. The author directed, reviewed, tested and approved; Claude wrote the code.
 - **Code changed by hand:** none so far.
-- **Transcripts:** every session is in [transcripts/](transcripts/), as the original export and a readable copy.
+- **Process:** each slice is planned first and approved by me, built on its own branch with tests written from the acceptance criteria, reviewed with `/code-review`, and checked by CI on a pull request. Every PR is opened from my GitHub account, and I review and merge each one myself. Claude never merges. (For PR #1, Claude ran `gh pr create` in my terminal at my request; I opened PR #2 on GitHub.)
+
+## Transcripts
+
+Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-original.jsonl` is the original export from the Claude desktop app, and each `session-NN.md` is a readable copy converted by Claude. Email addresses and domains were replaced with `[email removed]` (or `[email domain removed]` for a domain on its own); nothing else was changed.
+
+| Session | What it covered |
+|---|---|
+| [01](transcripts/session-01.md) | Requirements: roles, jobs to be done, user stories and Appendix A rules, delivery order, CLAUDE.md governance |
+| [02](transcripts/session-02.md) | Slice 0: Vite + React + TypeScript setup, layers and lint rules, design tokens, i18n with right-to-left, CSP, tests and CI (PR #1) |
+| [03](transcripts/session-03.md) | Slice 1: exact money, calculations and input rules in the domain layer, with unit tests (PR #2) |
 
 ## Assumptions
 
 - No backend: plans are stored in the browser's `localStorage`, behind a repository interface that a backend API could replace.
+- Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `1`) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
+- Demo people (Appendix A.5): Layla Hassan (L&D Manager), Omar Saeed (Finance/HR Approver) and Karim Nabil (a second manager with no sign-in, who owns sample plans). Sample plan dates are set relative to when the samples are first loaded.
 - Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security.
 - One currency per plan: SAR, AED, QAR, KWD, EGP or USD. No VAT or discounts.
 - Both languages use Western digits (0 to 9).
