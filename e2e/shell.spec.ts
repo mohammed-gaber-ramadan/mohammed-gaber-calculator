@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { collectPageErrors, expectNoHorizontalScroll, expectNoSeriousAxeViolations } from './helpers/page-checks';
 
 test.describe('app shell, English', () => {
-  test('A.6 #1: English page is left to right, axe-clean and does not scroll sideways', async ({ page }) => {
+  test('A.6 #1, S-13 #4: a non-Arabic browser starts in English; the page is left to right, axe-clean and does not scroll sideways', async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto('/');
 
@@ -72,7 +72,7 @@ test.describe('keyboard focus (GR-4 #2 groundwork)', () => {
 test.describe('app shell, Arabic browser', () => {
   test.use({ locale: 'ar-EG' });
 
-  test('A.6 #2: first visit from an Arabic browser starts in Arabic', async ({ page }) => {
+  test('A.6 #2, S-13 #4: first visit from an Arabic browser starts in Arabic', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import type { Person, PlanRecord } from '../../domain';
 import { canEdit } from '../../workflow';
-import { takeFlash } from '../flash';
+import { setFlash, takeFlash } from '../flash';
+import { navigate } from '../routing';
 import { clearUnsavedCheck } from '../unsaved/leaveGuard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { planService } from '../services';
@@ -89,6 +90,16 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
               setSubmitted(true);
               keep(next);
             })
+          }
+          onDelete={
+            plan.status === 'draft'
+              ? async () =>
+                  outcomeOf(await planService.deleteDraft(person, plan.id, plan.version), () => {
+                    // S-8 #1: back to the list, which says "Draft deleted"; Back cannot return to the deleted plan.
+                    setFlash('draftDeleted');
+                    navigate({ kind: 'screen', screen: 'my-plans' }, { replace: true });
+                  })
+              : undefined
           }
         />
       );

@@ -48,6 +48,8 @@ interface PlanEditorProps {
   resubmit?: boolean;
   onSave?: (input: PlanInput) => Promise<ActionOutcome>;
   onSubmit?: (input: PlanInput) => Promise<ActionOutcome>;
+  /** Deletes the plan; given only for a Draft (S-8). */
+  onDelete?: (() => Promise<ActionOutcome>) | undefined;
 }
 
 /** The message under the Save and Submit buttons: a confirmation, or why nothing happened. */
@@ -75,6 +77,7 @@ export function PlanEditor({
   resubmit = false,
   onSave,
   onSubmit,
+  onDelete,
 }: PlanEditorProps) {
   const { t, language } = useLanguage();
   const [state, dispatch] = useReducer(editorReducer, initial, initialEditorState);
@@ -95,6 +98,8 @@ export function PlanEditor({
   const [message, setMessage] = useState<FormMessage>(initialMessage);
   const [busy, setBusy] = useState(false);
   const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
 
   const baseId = useId();
   const domId = (field: FieldId) => `${baseId}${field}`;
@@ -207,6 +212,20 @@ export function PlanEditor({
     // S-7 #2, S-11 #5: an over-budget plan asks first.
     if (figures.budget?.overspend) setConfirmingSubmit(true);
     else void run(onSubmit, 'planSubmitted');
+  };
+
+  // S-8 #1: after a confirmed delete, unsaved changes go with the draft, so leaving does not ask.
+  const remove = async () => {
+    if (!onDelete) return;
+    setBusy(true);
+    const outcome = await onDelete().catch((): ActionOutcome => ({ ok: false, problem: 'storage' }));
+    setBusy(false);
+    if (!outcome.ok) {
+      setMessage({ kind: 'error', key: outcome.problem === 'conflict' ? 'deleteConflict' : 'deleteFailed' });
+      return;
+    }
+    clearUnsavedCheck();
+    outcome.after?.();
   };
 
   const overspendNow = figures.budget?.overspend ?? null;
@@ -402,6 +421,19 @@ export function PlanEditor({
                     {t(resubmit ? 'resubmitForApproval' : 'submitForApproval')}
                   </button>
                 )}
+                {onDelete && (
+                  <button
+                    ref={deleteButton}
+                    type="button"
+                    className="button button--secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmingDelete(true);
+                    }}
+                  >
+                    {t('deleteDraft')}
+                  </button>
+                )}
               </div>
               {/* A confirmation is announced politely; a failure at once. */}
               <div role="status" data-testid="plan-status-message">
@@ -411,7 +443,7 @@ export function PlanEditor({
                 {message?.kind === 'error' && (
                   <div className="notice notice--error">
                     <p>{t(message.key)}</p>
-                    {message.key === 'planConflict' && (
+                    {(message.key === 'planConflict' || message.key === 'deleteConflict') && (
                       <button
                         type="button"
                         className="button button--secondary"
@@ -475,6 +507,21 @@ export function PlanEditor({
         }}
         onCancel={() => {
           setConfirmingSubmit(false);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        message={t('deleteDraftConfirm')}
+        confirmLabel={t('deleteConfirm')}
+        cancelLabel={t('cancel')}
+        returnFocusTo={deleteButton}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          void remove();
+        }}
+        onCancel={() => {
+          setConfirmingDelete(false);
         }}
       />
     </main>
