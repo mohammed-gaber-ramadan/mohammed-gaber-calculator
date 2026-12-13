@@ -28,7 +28,8 @@ export type FieldError =
   | { code: 'tooManyCourses' };
 
 /**
- * valid: the parsed value. empty: nothing entered (allowed in a draft, A.3 #4);
+ * valid: the parsed value. For text fields it is trimmed, for checking only: storage keeps the
+ * raw text from PlanInput, exactly as typed (A.3 #6). empty: nothing entered (allowed in a draft, A.3 #4);
  * `error` is what to show if the field is required at that moment. invalid: a value that breaks the rule.
  */
 export type FieldState<T> =

@@ -58,7 +58,7 @@ export interface PlanFigures {
 export interface PlanEvaluation {
   fields: PlanFields;
   figures: PlanFigures;
-  /** A.3 #4: a valid plan name, and no field holding an invalid value. */
+  /** A.3 #4: a valid plan name, and no field holding an invalid value. The course count is not checked here. */
   canSaveDraft: boolean;
   /** A.3 #5: every field valid, 1 to 50 courses and a budget. */
   canSubmit: boolean;
@@ -135,7 +135,7 @@ export function evaluatePlan(input: PlanInput): PlanEvaluation {
   return {
     fields,
     figures: evaluateFigures(fields),
-    canSaveDraft: fields.name.status === 'valid' && countOk && states.every((s) => s.status !== 'invalid'),
+    canSaveDraft: fields.name.status === 'valid' && states.every((s) => s.status !== 'invalid'),
     canSubmit: countOk && states.every((s) => s.status === 'valid'),
   };
 }

@@ -125,7 +125,9 @@ describe('S-2: courses', () => {
     expect(many.fields.courseCount).toBeNull();
     const tooMany = evaluatePlan({ ...largestPlan('1'), courses: [...largestPlan().courses, ...planE().courses] });
     expect(tooMany.fields.courseCount).toEqual({ code: 'tooManyCourses' });
-    expect(tooMany.canSaveDraft).toBe(false);
+    expect(tooMany.canSubmit).toBe(false);
+    // A.3 #4: saving a draft needs only a valid plan name and no invalid field.
+    expect(none.canSaveDraft).toBe(true);
   });
 });
 

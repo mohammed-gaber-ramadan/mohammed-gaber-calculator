@@ -15,8 +15,9 @@ export function normalizeDigits(raw: string): string {
     .replaceAll(ARABIC_DECIMAL, '.');
 }
 
-const WHOLE = /^(?:\d{1,3}(?:,\d{3})+|\d+)$/;
-const DECIMAL = /^((?:\d{1,3}(?:,\d{3})+|\d+))(?:\.(\d+))?$/;
+// With separators, the first group has no leading zero: "0,500" is not a thousands number.
+const WHOLE = /^(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)$/;
+const DECIMAL = /^((?:[1-9]\d{0,2}(?:,\d{3})+|\d+))(?:\.(\d+))?$/;
 
 export type WholeNumberResult = { ok: true; value: bigint } | { ok: false; reason: 'empty' | 'format' };
 

@@ -23,6 +23,10 @@ describe('A.3 #1: number input parsing', () => {
     expect(parseWholeNumber('1,2,3')).toEqual({ ok: false, reason: 'format' });
     expect(parseWholeNumber('1234,567')).toEqual({ ok: false, reason: 'format' });
     expect(parseWholeNumber(',200')).toEqual({ ok: false, reason: 'format' });
+    // A leading-zero group is a mistyped decimal comma, not thousands.
+    expect(parseWholeNumber('0,500')).toEqual({ ok: false, reason: 'format' });
+    expect(parseDecimal('0,500', 3)).toEqual({ ok: false, reason: 'format' });
+    expect(parseWholeNumber('00,100')).toEqual({ ok: false, reason: 'format' });
   });
 
   it('ignores leading and trailing spaces', () => {
