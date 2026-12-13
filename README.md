@@ -123,6 +123,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [04](transcripts/session-04.md) | Slice 2: plan repository with the `localStorage` adapter, status workflow and access rules, sample data (PR #3) |
 | [05](transcripts/session-05.md) | Slice 3: sign-in, sign-out, role access with hash routes, demo credentials on the sign-in screen (PR #4) |
 | [06](transcripts/session-06.md) | Slice 4: calculator screens (S-1 to S-5, S-14), plan period as a date range, storage schema version 2 (PR #5) |
+| [07](transcripts/session-07.md) | Slice 5: save, submit, list and resubmit plans (S-6, S-7, S-9, S-10, S-11), conflict detection, leave prompt (PR #6) |
 
 ## Assumptions
 
@@ -130,7 +131,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `2`; version 1 data is migrated, see below) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
 - Demo people (Appendix A.5): Layla Hassan (L&D Manager), Omar Saeed (Finance/HR Approver) and Karim Nabil (a second manager with no sign-in, who owns sample plans). Sample plan dates are set relative to when the samples are first loaded.
 - Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security. The email is matched after trimming spaces and ignoring case; the password must match exactly (Appendix A.5 #9). `tbc.session` holds the signed-in person's id until sign-out, and a demo-data reset keeps it.
-- Addresses use hash routes (`#/plans`, `#/plans/<id>`, `#/approvals`), so the app works on any static host without server rewrite rules.
+- Addresses use hash routes (`#/plans`, `#/plans/<id>`, `#/approvals`, `#/approvals/decided`), so the app works on any static host without server rewrite rules.
 - One currency per plan: SAR, AED, QAR, KWD, EGP or USD. No VAT or discounts.
 - Both languages use Western digits (0 to 9).
 - Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
@@ -142,6 +143,10 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - **Unsaved changes (S-6 #7):** leaving a plan inside the app (a link, Back or Forward, or Sign out) asks "Leave without saving? Your changes will be lost." Reloading or closing the tab shows the browser's own warning, because browsers don't allow custom text there.
 - **A plan changed elsewhere (S-6 #9):** if the plan was saved in another tab after you opened it, your save or submit is refused, your entries stay on screen, and a Reload button loads the latest version.
 - **My plans (S-9):** newest first by the stored UTC last-updated time (S-14 #6), with a status filter. A row's period and total show "—" while that part of a draft is incomplete.
+- **Approver lists (S-15):** "Awaiting decision" (`#/approvals`) lists Submitted plans, the oldest submission first; "Decided" (`#/approvals/decided`) lists Approved and Returned plans, the most recent decision first. Both sort by the stored UTC time. A Decided row shows the status and decision date in place of the submission date. An over-budget row shows "Over budget by 26.7%".
+- **Approve and return (S-17, S-18):** Approve asks for confirmation in a dialog. Return opens a panel on the plan page, not a dialog, so the language switch stays reachable while you type a reason. The reason counter counts characters after trimming spaces (Appendix A.3 #7). The reason's message follows the same timing as other fields: it appears when you leave the field, and confirming always shows it. A pasted reason over 500 characters isn't cut off; it shows the message and can't be confirmed. A typed, unconfirmed reason counts as unsaved, so leaving asks first (S-18 #7).
+- **A plan that changed after the Approver opened it:** if it is no longer Submitted, Approve or Return shows "This plan is no longer waiting for a decision."; if it is still Submitted but changed, it says the plan was changed and the decision wasn't saved. Nothing changes in either case, and Reload loads the latest version. After a decision the Approver stays on the plan, now read-only. The back link goes to the list the plan is in now.
+- The Approver's history includes the plan's "Created" entry, the same history the manager sees (S-19 #1).
 - When you leave a number field it is shown with Western digits and thousands separators, keeping the decimals you typed (`١٢٠٠` becomes `1,200`; `12.50` stays `12.50`). Figures always use the currency's decimal places.
 - Below 768 px a bar at the bottom of the plan editor keeps the total cost and an over-budget marker in view, with a "See results" button; the page keeps room below its content so a focused field is never hidden behind it.
 - Going over budget, or back within it, is announced to screen readers once, after typing pauses for half a second.

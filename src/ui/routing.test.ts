@@ -7,6 +7,7 @@ describe('parseRoute', () => {
     expect(parseRoute('#/plans')).toEqual({ kind: 'screen', screen: 'my-plans' });
     expect(parseRoute('#/plans/new')).toEqual({ kind: 'screen', screen: 'new-plan' });
     expect(parseRoute('#/approvals')).toEqual({ kind: 'screen', screen: 'awaiting-decision' });
+    expect(parseRoute('#/approvals/decided')).toEqual({ kind: 'screen', screen: 'decided' });
   });
 
   it('reads a plan address and decodes its id', () => {
@@ -26,6 +27,7 @@ describe('parseRoute', () => {
       { kind: 'screen', screen: 'my-plans' },
       { kind: 'screen', screen: 'new-plan' },
       { kind: 'screen', screen: 'awaiting-decision' },
+      { kind: 'screen', screen: 'decided' },
       { kind: 'plan', id: 'id with/slash' },
     ] as const;
     for (const route of routes) {

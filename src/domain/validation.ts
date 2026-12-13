@@ -47,6 +47,11 @@ function codePointLength(text: string): number {
   return Array.from(text).length;
 }
 
+/** The length the limits count: code points after trimming spaces (A.3 #7), e.g. for the reason counter (S-18 #1). */
+export function trimmedLength(raw: string): number {
+  return codePointLength(raw.trim());
+}
+
 function validateText(raw: string, max: number): FieldState<string> {
   const text = raw.trim();
   if (text === '') return empty({ code: 'required' });

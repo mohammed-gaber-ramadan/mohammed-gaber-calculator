@@ -1,4 +1,4 @@
-// Hash routes (#/plans, #/plans/<id>, #/approvals), so the app works on any static host.
+// Hash routes (#/plans, #/plans/<id>, #/approvals, #/approvals/decided), so the app works on any static host.
 import { useEffect, useState } from 'react';
 import type { Screen } from '../workflow';
 import { confirmLeave, hasUnsavedChanges } from './unsaved/leaveGuard';
@@ -13,6 +13,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   'my-plans': '/plans',
   'new-plan': '/plans/new',
   'awaiting-decision': '/approvals',
+  decided: '/approvals/decided',
 };
 
 /** Reads a location hash. Anything empty, unknown or malformed means the start screen. */

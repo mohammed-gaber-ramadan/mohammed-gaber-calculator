@@ -791,6 +791,95 @@ a.button--primary:hover {
   font-weight: var(--font-weight-semibold);
 }
 
+/* The Approver's two lists, as tab-style links (S-15) */
+.list-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-6);
+  border-block-end: var(--border-width) solid var(--color-divider);
+}
+
+.list-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  padding-inline: var(--space-4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-block-end: var(--focus-ring-width) solid transparent;
+}
+
+.list-tabs__tab:hover {
+  color: var(--color-text);
+}
+
+/* The current list is marked by weight, colour and an underline, not colour alone (GR-4 #5). */
+.list-tabs__tab[aria-current='page'] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-extrabold);
+  border-block-end-color: var(--color-accent-strong);
+}
+
+.back-link {
+  margin: 0 0 var(--space-4);
+}
+
+.back-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-touch-target);
+}
+
+[dir='rtl'] .icon--mirror {
+  transform: scaleX(-1);
+}
+
+/* The Approver's decision (S-17, S-18) */
+.decision {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.card.decision h2 {
+  margin: 0;
+}
+
+.decision__return {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.decision__return h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.field textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+
+.field textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.card .decision__counter {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* Confirmation dialogs (A.4 #5, S-6 #7, GR-4 #3) */
 .dialog {
   inline-size: min(32rem, calc(100vw - 2 * var(--space-4)));

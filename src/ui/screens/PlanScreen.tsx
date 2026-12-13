@@ -2,11 +2,14 @@ import { useEffect, useId, useState } from 'react';
 import type { Person, PlanRecord } from '../../domain';
 import { canEdit } from '../../workflow';
 import { takeFlash } from '../flash';
+import { clearUnsavedCheck } from '../unsaved/leaveGuard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { planService } from '../services';
 import { PlanEditor } from './plan-editor/PlanEditor';
 import { outcomeOf } from './planOutcome';
 import { latestReturn } from './plan/latestReturn';
+import { BackLink, BackToMyPlans } from './plan/BackLink';
+import { DecisionPanel, type DecisionOutcome } from './plan/DecisionPanel';
 import { HistoryList, ReturnedBanner, StatusLine } from './plan/PlanParts';
 import { PlanView } from './plan/PlanView';
 
@@ -22,6 +25,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const [arrival] = useState(() => takeFlash());
   const [submitted, setSubmitted] = useState(false);
+  const [decision, setDecision] = useState<DecisionOutcome | null>(null);
 
   useEffect(() => {
     // App keys this screen by person and plan id, so a new plan starts again at 'loading'.
@@ -50,9 +54,11 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
   }, [isFound]);
 
   // S-7 #1: after a submit the plan is shown read-only; focus goes to its heading so the change is noticed.
+  // S-17 #1, S-18 #2: the same after an Approver's decision.
+  const decided = submitted || decision?.kind === 'decided';
   useEffect(() => {
-    if (submitted) document.getElementById(headingId)?.focus();
-  }, [submitted, headingId]);
+    if (decided) document.getElementById(headingId)?.focus();
+  }, [decided, headingId]);
 
   if (loaded.state === 'found') {
     const { plan } = loaded;
@@ -66,6 +72,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
         <PlanEditor
           key={plan.id}
           heading={plan.input.name}
+          backLink={<BackToMyPlans />}
           initial={plan.input}
           initialMessage={arrival}
           resubmit={plan.status === 'returned'}
@@ -87,11 +94,70 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
       );
     }
 
+    if (person.role === 'approver') {
+      const failure = decision?.kind === 'failed' ? decision.message : null;
+      return (
+        <PlanView
+          plan={plan}
+          headingId={headingId}
+          backLink={
+            // Back to the list the plan is in now.
+            plan.status === 'submitted' ? (
+              <BackLink screen="awaiting-decision" label="backToAwaitingDecision" />
+            ) : (
+              <BackLink screen="decided" label="backToDecided" />
+            )
+          }
+          message={
+            <>
+              <div role="status" data-testid="plan-status-message">
+                {decision?.kind === 'decided' && <p className="notice notice--success">{t(decision.message)}</p>}
+              </div>
+              <div role="alert" data-testid="plan-error-message">
+                {failure && (
+                  <div className="notice notice--error">
+                    <p>{t(failure)}</p>
+                    {failure !== 'decisionFailed' && (
+                      <button
+                        type="button"
+                        className="button button--secondary"
+                        onClick={() => {
+                          clearUnsavedCheck();
+                          window.location.reload();
+                        }}
+                      >
+                        {t('reload')}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          }
+          actions={
+            // S-16 #3, S-17 #2: decision controls only while the plan is Submitted.
+            plan.status === 'submitted' && (
+              <DecisionPanel
+                key={`${plan.id}:${String(plan.version)}`}
+                person={person}
+                plan={plan}
+                onOutcome={(outcome) => {
+                  setDecision(outcome);
+                  if (outcome.kind === 'decided') keep(outcome.plan);
+                }}
+              />
+            )
+          }
+        />
+      );
+    }
+
     const message = submitted ? 'planSubmitted' : arrival?.kind === 'status' ? arrival.key : null;
     return (
       <PlanView
         plan={plan}
         headingId={headingId}
+        backLink={<BackToMyPlans />}
         message={
           <div role="status" data-testid="plan-status-message">
             {message && <p className="notice notice--success">{t(message)}</p>}

@@ -4,13 +4,27 @@ import { formatAmount, formatCount, formatPeriod } from '../../format';
 import { fillText } from '../../i18n/fill';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ResultsPanel } from '../plan-editor/ResultsPanel';
-import { HistoryList, StatusLine } from './PlanParts';
+import { latestReturn } from './latestReturn';
+import { HistoryList, ReturnedBanner, StatusLine } from './PlanParts';
 
 /**
  * A plan that cannot be edited (S-7 #1, #5): every field and figure as text, with no Save, Submit or
- * Delete control. Slice 6 shows the Approver the same view (S-16).
+ * Delete control. The Approver sees the same view and figures (S-16), with `actions` for a decision
+ * and `backLink` to their list.
  */
-export function PlanView({ plan, headingId, message }: { plan: PlanRecord; headingId: string; message?: ReactNode }) {
+export function PlanView({
+  plan,
+  headingId,
+  message,
+  actions,
+  backLink,
+}: {
+  plan: PlanRecord;
+  headingId: string;
+  message?: ReactNode;
+  actions?: ReactNode;
+  backLink?: ReactNode;
+}) {
   const { t, language } = useLanguage();
   const baseId = useId();
   const { fields, figures } = evaluatePlan(plan.input);
@@ -37,13 +51,18 @@ export function PlanView({ plan, headingId, message }: { plan: PlanRecord; headi
     },
   ];
 
+  const returned = plan.status === 'returned' ? latestReturn(plan) : null;
+
   return (
     <main className="app-main plan-editor">
+      {backLink}
       <h1 id={headingId} tabIndex={-1} className="plan-editor__heading">
         <bdi>{input.name}</bdi>
       </h1>
       <StatusLine status={plan.status} />
+      {returned && <ReturnedBanner entry={returned} />}
       {message}
+      {actions}
       <div className="plan-editor__layout">
         <div className="plan-editor__form">
           <section className="card" aria-labelledby={`${baseId}details`}>
