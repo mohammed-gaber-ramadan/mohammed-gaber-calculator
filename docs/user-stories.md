@@ -34,7 +34,7 @@ As an L&D Manager, I want to enter a team size, a currency and courses with a co
 10. Given team size 25, when I enter 26 learners for a course, then I see "Learners must be a whole number from 1 to 25 (the team size)." Given 25, then it is accepted.
 11. Given Plan E, when I lower the team size to 20, then Course A's learners field (25) shows the learners error and the figures show "—". When I then set Course A's learners to 20, then the error goes away and the figures update.
 12. Given I type "١٢٠٠" into a cost per learner field, when I leave the field, then it shows "1,200" and the figures are calculated with 1,200.
-13. Given a plan in SAR with a course costing 12.50, when I change the currency to KWD, then the amounts are kept, shown with 3 decimal places and labelled KWD. Given a plan in KWD with a course costing 12.345, when I change the currency to SAR, then that field shows "Use at most 2 decimal places for SAR." until I correct it.
+13. Given a plan in SAR with a course costing 12.50, when I change the currency to KWD, then the amounts I typed are kept as typed, the amount fields are labelled KWD, and the course costs and figures are shown with 3 decimal places in KWD. Given a plan in KWD with a course costing 12.345, when I change the currency to SAR, then that field shows "Use at most 2 decimal places for SAR." until I correct it.
 
 ### S-2: Add, edit and remove courses
 
@@ -647,7 +647,7 @@ Currency SAR, team size 25.
    - **Grouping:** thousands separators must split the whole part into groups of 3. "1,200" and "1,200,000" are valid; "12,00", "1,2,3" and "0,500" are invalid.
    - **Whole-number fields** (team size, learners) take no decimal point: "25.0" is invalid.
    - **Amount fields** (budget, cost per learner) need a digit on both sides of a decimal point: ".5" and "5." are invalid.
-2. Each message is shown next to its field and linked to it for screen readers. Every message has an Arabic version (A.6).
+2. Each message is shown next to its field and linked to it for screen readers. Every message has an Arabic version (A.6). **When a message appears:** the figures update on every keystroke, but a field's message first appears when the user leaves the field, and from then on it updates as they type. A message caused by another field (learners above a lowered team size, or too many decimal places after a currency change) also appears at once on any field that already holds a value. Saving or submitting shows every message (A.3 #4, #5).
 3. While any field used in a calculation is invalid, the figures that depend on it show "—" and the results area shows "Fix the highlighted fields to see the results." As soon as the field is valid again, the figures reappear without reloading the page.
 4. **Saving a draft** needs only a valid plan name. Empty fields are allowed, but any field holding an invalid value blocks saving.
 5. **Submitting or resubmitting** needs every field valid, at least one course and a budget.
