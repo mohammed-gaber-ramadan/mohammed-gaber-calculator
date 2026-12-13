@@ -93,7 +93,7 @@ README.md must always cover:
 
 - what the app is and who it is for;
 - why this calculator was chosen;
-- prerequisites (Node 20 or later);
+- prerequisites (Node 22.22 or later; Node 20 is end of life and the test tooling needs 22);
 - the exact install, start and test commands;
 - the live URL, once deployed;
 - the AI tool and model used: Claude Code, Opus 5.5;

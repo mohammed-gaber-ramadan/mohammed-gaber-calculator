@@ -1,0 +1,69 @@
+/*
+ * Design tokens (GR-3). Every colour, font, font size, spacing value and corner radius
+ * in the app comes from this file. Components use these variables, never literal values.
+ *
+ * The palette and typography are inspired by KnowledgeCity's public website
+ * (near-black text, deep navy, slate greys, an orange call to action and a blue accent).
+ * No KnowledgeCity logo, image, icon or other asset is copied. Colours are adjusted
+ * where needed to reach WCAG 2.1 AA contrast (checked in tokens.test.ts).
+ *
+ * Fonts, self-hosted through @fontsource (no external requests, so font-src 'self' holds):
+ *   English: Inter
+ *   Arabic:  IBM Plex Sans Arabic
+ */
+:root {
+  /* Colour */
+  --color-text: #0b0f17;
+  --color-text-muted: #475467;
+  --color-text-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f5f7fa;
+  --color-navy: #14213d;
+  --color-border-strong: #667085;
+  --color-divider: #e4e7ec;
+  --color-primary: #1d5bbf;
+  --color-primary-hover: #17489a;
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-danger: #b42318;
+  --color-danger-surface: #fef3f2;
+  --color-success: #067647;
+  --color-success-surface: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-surface: #fffaeb;
+  --color-focus: #1d5bbf;
+
+  /* Typography */
+  --font-family-en: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-family-ar: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-family-base: var(--font-family-en);
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Shape and size */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --border-width: 1px;
+  --focus-ring-width: 3px;
+  --size-touch-target: 44px;
+  --content-max-width: 72rem;
+}
+
+:root[lang='ar'] {
+  --font-family-base: var(--font-family-ar);
+}

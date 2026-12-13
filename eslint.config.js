@@ -1,0 +1,96 @@
+import js from '@eslint/js';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+
+/**
+ * Layer rules from CLAUDE.md: each layer imports only the layers listed before it.
+ * domain: nothing outside the domain. workflow: domain. data: domain. ui: everything.
+ */
+const layerImport = (layers, message) => ({
+  regex: `(^|/)(${layers.join('|')})(/|$)`,
+  message,
+});
+const reactImports = {
+  group: ['react', 'react/*', 'react-dom', 'react-dom/*'],
+  message: 'Only the UI layer may use React.',
+};
+const browserGlobals = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'fetch'].map(
+  (name) => ({ name, message: 'Only the UI and data layers may use browser APIs.' }),
+);
+
+export default tseslint.config(
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'transcripts', 'node_modules'] },
+  js.configs.recommended,
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      globals: { ...globals.browser, ...globals.node },
+    },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ...react.configs.flat.recommended,
+    settings: { react: { version: 'detect' } },
+  },
+  { files: ['**/*.{ts,tsx}'], ...react.configs.flat['jsx-runtime'] },
+  { files: ['**/*.{ts,tsx}'], ...jsxA11y.flatConfigs.strict },
+  { files: ['**/*.{ts,tsx}'], ...reactHooks.configs.flat['recommended-latest'] },
+  { files: ['src/**/*.tsx'], ...reactRefresh.configs.vite },
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      // CLAUDE.md: all user-entered text is rendered as text.
+      'react/no-danger': 'error',
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+    },
+  },
+  {
+    files: ['src/domain/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            reactImports,
+            layerImport(['workflow', 'data', 'ui'], 'The domain layer imports nothing outside the domain.'),
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...browserGlobals],
+    },
+  },
+  {
+    files: ['src/workflow/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            reactImports,
+            layerImport(['data', 'ui'], 'The workflow layer imports only the domain (use the PlanRepository interface).'),
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', ...browserGlobals],
+    },
+  },
+  {
+    files: ['src/data/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [reactImports, layerImport(['workflow', 'ui'], 'The data layer imports only the domain.')] },
+      ],
+    },
+  },
+  {
+    files: ['**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+);
