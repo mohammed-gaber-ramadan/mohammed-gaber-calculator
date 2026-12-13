@@ -256,6 +256,70 @@ for (const language of ['en', 'ar'] as const) {
       expect(await browserWarning).toBe('beforeunload');
     });
 
+    test('S-6 #7: "Back to my plans" on a new plan asks first with unsaved changes; Stay keeps them, Leave goes', async ({
+      page,
+    }) => {
+      await start(page);
+      const back = page.getByRole('link', { name: t.backToMyPlans, exact: true });
+
+      // Nothing typed: the link leaves at once.
+      await page.goto('/#/plans/new');
+      await expect(heading(page)).toHaveText(t.newPlanHeading);
+      await back.click();
+      await expect(heading(page)).toHaveText(t.myPlansHeading);
+      await expect(dialog(page)).toBeHidden();
+
+      await page.goto('/#/plans/new');
+      await planName(page).fill('Unsaved plan');
+      await back.click();
+      await expect(dialog(page)).toContainText(t.leaveConfirm);
+      await button(page, t.stay).click();
+      await expect(dialog(page)).toBeHidden();
+      await expect(page).toHaveURL(/#\/plans\/new$/);
+      await expect(planName(page)).toHaveValue('Unsaved plan');
+      await checkScreen(page);
+
+      await back.click();
+      await button(page, t.leave).click();
+      await expect(heading(page)).toHaveText(t.myPlansHeading);
+
+      // The arrow points back in the reading direction (S-13 #5).
+      const transform = await page.evaluate(() => {
+        location.hash = '#/plans/new';
+        return new Promise<string>((resolve) => {
+          requestAnimationFrame(() => {
+            const icon = document.querySelector('.back-link .icon--mirror');
+            resolve(icon ? getComputedStyle(icon).transform : 'missing');
+          });
+        });
+      });
+      expect(transform).toBe(language === 'ar' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none');
+    });
+
+    test('S-6 #7: every saved plan, in any status, has "Back to my plans"; an edited plan asks first', async ({ page }) => {
+      await start(page, { signedIn: false });
+      await signInAsLayla(page);
+      const back = page.getByRole('link', { name: t.backToMyPlans, exact: true });
+      for (const name of LAYLA_SAMPLES_NEWEST_FIRST) {
+        await rows(page).filter({ hasText: name }).getByRole('link').click();
+        await expect(heading(page)).toHaveText(name);
+        await back.click();
+        await expect(heading(page)).toHaveText(t.myPlansHeading);
+      }
+
+      // An editable plan with an unsaved edit goes through the leave prompt.
+      await rows(page).filter({ hasText: 'Customer service refresh' }).getByRole('link').click();
+      await enter(planName(page), 'Edited but not saved');
+      await back.click();
+      await expect(dialog(page)).toContainText(t.leaveConfirm);
+      await button(page, t.stay).click();
+      await expect(planName(page)).toHaveValue('Edited but not saved');
+      await back.click();
+      await button(page, t.leave).click();
+      await expect(heading(page)).toHaveText(t.myPlansHeading);
+      await expect(rows(page).filter({ hasText: 'Edited but not saved' })).toHaveCount(0);
+    });
+
     test('S-6 #7: Leave after Back goes back without adding a history entry', async ({ page }) => {
       await start(page);
       await page.goto('/#/plans');

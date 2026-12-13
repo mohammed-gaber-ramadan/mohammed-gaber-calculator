@@ -10,6 +10,7 @@ import { NoAccessScreen } from './screens/MessageScreens';
 import { MyPlansScreen } from './screens/plan-list/MyPlansScreen';
 import { PlanEditor } from './screens/plan-editor/PlanEditor';
 import { PlanScreen } from './screens/PlanScreen';
+import { BackToMyPlans } from './screens/plan/BackLink';
 import { outcomeOf } from './screens/planOutcome';
 import { planService } from './services';
 import { LeavePromptProvider } from './unsaved/LeavePromptProvider';
@@ -70,6 +71,7 @@ function NewPlanScreen({ person }: { person: Person }) {
   return (
     <PlanEditor
       heading={t('newPlanHeading')}
+      backLink={<BackToMyPlans />}
       onSave={async (input) => {
         const existing = created.current;
         const result = existing

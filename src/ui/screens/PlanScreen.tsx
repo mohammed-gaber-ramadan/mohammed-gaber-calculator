@@ -2,14 +2,13 @@ import { useEffect, useId, useState } from 'react';
 import type { Person, PlanRecord } from '../../domain';
 import { canEdit } from '../../workflow';
 import { takeFlash } from '../flash';
-import { hrefOf } from '../routing';
 import { clearUnsavedCheck } from '../unsaved/leaveGuard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { planService } from '../services';
 import { PlanEditor } from './plan-editor/PlanEditor';
 import { outcomeOf } from './planOutcome';
 import { latestReturn } from './plan/latestReturn';
-import { BackArrowIcon } from './plan/BackArrowIcon';
+import { BackLink, BackToMyPlans } from './plan/BackLink';
 import { DecisionPanel, type DecisionOutcome } from './plan/DecisionPanel';
 import { HistoryList, ReturnedBanner, StatusLine } from './plan/PlanParts';
 import { PlanView } from './plan/PlanView';
@@ -73,6 +72,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
         <PlanEditor
           key={plan.id}
           heading={plan.input.name}
+          backLink={<BackToMyPlans />}
           initial={plan.input}
           initialMessage={arrival}
           resubmit={plan.status === 'returned'}
@@ -101,13 +101,12 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
           plan={plan}
           headingId={headingId}
           backLink={
-            <p className="back-link">
-              {/* Back to the list the plan is in now. */}
-              <a href={hrefOf({ kind: 'screen', screen: plan.status === 'submitted' ? 'awaiting-decision' : 'decided' })}>
-                <BackArrowIcon />
-                {t(plan.status === 'submitted' ? 'backToAwaitingDecision' : 'backToDecided')}
-              </a>
-            </p>
+            // Back to the list the plan is in now.
+            plan.status === 'submitted' ? (
+              <BackLink screen="awaiting-decision" label="backToAwaitingDecision" />
+            ) : (
+              <BackLink screen="decided" label="backToDecided" />
+            )
           }
           message={
             <>
@@ -158,6 +157,7 @@ export function PlanScreen({ person, id }: { person: Person; id: string }) {
       <PlanView
         plan={plan}
         headingId={headingId}
+        backLink={<BackToMyPlans />}
         message={
           <div role="status" data-testid="plan-status-message">
             {message && <p className="notice notice--success">{t(message)}</p>}

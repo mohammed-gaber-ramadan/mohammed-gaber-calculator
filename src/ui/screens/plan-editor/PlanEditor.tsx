@@ -34,6 +34,8 @@ export type ActionOutcome = { ok: true; after?: () => void } | { ok: false; prob
 
 interface PlanEditorProps {
   heading: string;
+  /** Shown above the heading: the link back to the list. */
+  backLink?: ReactNode;
   /** The plan to start from; a new plan when left out. */
   initial?: PlanInput;
   /** Shown above the form, e.g. the latest return reason (S-11 #1). */
@@ -65,6 +67,7 @@ type FocusTarget = { kind: 'field'; field: FieldId } | { kind: 'add' } | null;
 /** The plan editor: every field, with every figure updated as the user types (S-1 to S-5). */
 export function PlanEditor({
   heading,
+  backLink,
   initial,
   banner,
   footer,
@@ -213,6 +216,7 @@ export function PlanEditor({
 
   return (
     <main className="app-main plan-editor">
+      {backLink}
       <h1 id={headingId} tabIndex={-1} className="plan-editor__heading">
         {/* A saved plan's name is user text: isolated in its own direction, aligned with the page (A.6 #5). */}
         <bdi>{heading}</bdi>
