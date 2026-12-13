@@ -125,6 +125,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [06](transcripts/session-06.md) | Slice 4: calculator screens (S-1 to S-5, S-14), plan period as a date range, storage schema version 2 (PR #5) |
 | [07](transcripts/session-07.md) | Slice 5: save, submit, list and resubmit plans (S-6, S-7, S-9, S-10, S-11), conflict detection, leave prompt (PR #6) |
 | [08](transcripts/session-08.md) | Slice 6: Approver lists, plan review, approve and return (S-15 to S-19) (PR #7) |
+| [09](transcripts/session-09.md) | Slice 7: "How to use" guide for each role (GR-1), Arabic end to end (S-13, S-21), delete a draft (S-8) (PR #8) |
 
 ## Assumptions
 
