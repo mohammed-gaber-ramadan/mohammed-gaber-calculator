@@ -106,6 +106,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [02](transcripts/session-02.md) | Slice 0: Vite + React + TypeScript setup, layers and lint rules, design tokens, i18n with right-to-left, CSP, tests and CI (PR #1) |
 | [03](transcripts/session-03.md) | Slice 1: exact money, calculations and input rules in the domain layer, with unit tests (PR #2) |
 | [04](transcripts/session-04.md) | Slice 2: plan repository with the `localStorage` adapter, status workflow and access rules, sample data (PR #3) |
+| [05](transcripts/session-05.md) | Slice 3: sign-in, sign-out, role access with hash routes, demo credentials on the sign-in screen (PR #4) |
 
 ## Assumptions
 
