@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 const isCI = Boolean(process.env.CI);
+// Firefox runs in CI, or locally with E2E_FIREFOX=1: it does not launch on the author's Windows machine.
+const withFirefox = isCI || process.env.E2E_FIREFOX === '1';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -18,7 +20,9 @@ export default defineConfig({
   projects: [
     // Desktop 1280 px on the three engines behind current Chrome, Edge, Firefox and Safari.
     { name: 'chromium-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'firefox-1280', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } } },
+    ...(withFirefox
+      ? [{ name: 'firefox-1280', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } } }]
+      : []),
     { name: 'webkit-1280', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } } },
     // Narrow phone width (Definition of Done #3).
     { name: 'chromium-360', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 } } },

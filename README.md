@@ -47,14 +47,16 @@ npm run dev
 | `npm run test:coverage` | Unit tests with coverage (domain layer must reach 90%) |
 | `npm run build` | Production build into `dist/` (adds the Content Security Policy) |
 | `npm run preview` | Serve the production build at http://localhost:4173 |
-| `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium, Firefox and WebKit at 1280 px, and Chromium at 360 px. Needs the Playwright browsers. |
+| `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium and WebKit at 1280 px, Chromium at 360 px, and Firefox at 1280 px in CI (see below). Needs the Playwright browsers. |
 | `npm run check` | Runs `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e`, in that order, and stops at the first failure. Needs the Playwright browsers. |
 
-**Firefox runs in CI only.** It doesn't launch on the author's Windows machine (`browserType.launch: spawn UNKNOWN`), so locally the Firefox runs fail and the other three projects are the local check. To skip Firefox locally:
+**Firefox runs in CI only, by default.** It doesn't launch on the author's Windows machine (`browserType.launch: spawn UNKNOWN`), so `playwright.config.ts` adds the Firefox project only when `CI` is set (as it is in GitHub Actions) or when `E2E_FIREFOX=1`. Locally, `npm run test:e2e` and `npm run check` run Chromium at 1280 and 360 px and WebKit. To include Firefox on a machine where it launches:
 
 ```bash
-npx playwright test --project=chromium-1280 --project=webkit-1280 --project=chromium-360
+E2E_FIREFOX=1 npm run test:e2e
 ```
+
+In PowerShell: `$env:E2E_FIREFOX='1'; npm run test:e2e`.
 
 ### Dependency audit
 
@@ -93,6 +95,8 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 ## Assumptions
 
 - No backend: plans are stored in the browser's `localStorage`, behind a repository interface that a backend API could replace.
+- Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `1`) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
+- Demo people (Appendix A.5): Layla Hassan (L&D Manager), Omar Saeed (Finance/HR Approver) and Karim Nabil (a second manager with no sign-in, who owns sample plans). Sample plan dates are set relative to when the samples are first loaded.
 - Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security.
 - One currency per plan: SAR, AED, QAR, KWD, EGP or USD. No VAT or discounts.
 - Both languages use Western digits (0 to 9).
