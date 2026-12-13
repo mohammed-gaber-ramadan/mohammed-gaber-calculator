@@ -640,12 +640,18 @@ Currency SAR, team size 25.
 | Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." |
 | Return reason | 10–500 characters after trimming spaces | "Reason must be 10 to 500 characters." |
 
-1. Number fields accept Western digits (0–9) and Arabic-Indic digits (٠–٩), and convert Arabic-Indic digits to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid.
+1. Number fields accept Western digits (0–9), Arabic-Indic digits (٠–٩) and Extended Arabic-Indic digits (۰–۹, as typed on Persian and Urdu keyboards), and convert both Arabic-Indic forms to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid. In detail:
+   - **Separators:** the thousands separator is "," or the Arabic "٬" (U+066C). The decimal point is "." or the Arabic "٫" (U+066B).
+   - **Grouping:** thousands separators must split the whole part into groups of 3. "1,200" and "1,200,000" are valid; "12,00", "1,2,3" and "0,500" are invalid.
+   - **Whole-number fields** (team size, learners) take no decimal point: "25.0" is invalid.
+   - **Amount fields** (budget, cost per learner) need a digit on both sides of a decimal point: ".5" and "5." are invalid.
 2. Each message is shown next to its field and linked to it for screen readers. Every message has an Arabic version (A.6).
 3. While any field used in a calculation is invalid, the figures that depend on it show "—" and the results area shows "Fix the highlighted fields to see the results." As soon as the field is valid again, the figures reappear without reloading the page.
 4. **Saving a draft** needs only a valid plan name. Empty fields are allowed, but any field holding an invalid value blocks saving.
 5. **Submitting or resubmitting** needs every field valid, at least one course and a budget.
 6. All user-entered text is stored and shown exactly as typed, and always rendered as text, never as markup.
+7. **Text length** limits count Unicode code points after trimming spaces, so each Arabic letter or emoji counts as one character.
+8. **Which figures show "—"** (A.1 #9): an empty or invalid team size hides every figure, because learner limits depend on it. Until the team size is valid, learners are checked against the largest team size, 100,000. An empty or invalid cost per learner or learners in any course hides that course's cost and every plan figure. An empty or invalid budget hides only budget used, remaining, employees covered and overspend; total cost and cost per employee are still shown. Plan name, period and course names never hide a figure.
 
 ### A.4 Plan statuses and history
 

@@ -78,4 +78,7 @@ Added in slice 3 (DR-3), labelled "Public demo credentials, not secret".
 - Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security.
 - One currency per plan: SAR, AED, QAR, KWD, EGP or USD. No VAT or discounts.
 - Both languages use Western digits (0 to 9).
+- Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
+- Number fields accept Western or Arabic-Indic digits, "," or "٬" as the thousands separator (in groups of 3 only), and "." or "٫" as the decimal point, with a digit on both sides. Whole-number fields (team size, learners) take no decimal point. Details are in Appendix A.3 of [user-stories.md](docs/user-stories.md).
+- Text length limits count Unicode code points after trimming spaces, so an Arabic letter or an emoji counts as one character.
 - The visual design is inspired by KnowledgeCity's public website (palette and typography). No KnowledgeCity logo or asset is used.
