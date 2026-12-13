@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
