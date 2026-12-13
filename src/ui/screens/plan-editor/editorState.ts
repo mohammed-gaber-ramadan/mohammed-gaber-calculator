@@ -112,9 +112,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
 /** S-1 #12: a number field is tidied when the user leaves it ("١٢٠٠" → "1,200"); once changed, its message shows from now on. */
 function leaveField(state: EditorState, field: FieldId): EditorState {
-  // Leaving a field the user never changed shows nothing: a message appearing there would move the
-  // controls below it, and a click on one of them would miss.
-  const shown = state.edited.has(field) ? withAdded(state.shown, [field]) : state.shown;
+  // Leaving a field the user never changed does nothing: no message (one appearing there would move
+  // the controls below it, and a click on one of them would miss), and the text is not rewritten.
+  if (!state.edited.has(field)) return state;
+  const shown = withAdded(state.shown, [field]);
   const course = /^course-(\d+)-(\w+)$/.exec(field);
   if (course) {
     const key = Number(course[1]);

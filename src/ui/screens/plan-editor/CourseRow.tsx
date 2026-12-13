@@ -105,7 +105,6 @@ export function CourseRow({
         {/* S-2 #4: disabled while the plan has only one course. */}
         <button
           type="button"
-          id={domId(id('name')) + '-remove'}
           className="button button--secondary"
           aria-label={removeLabel}
           disabled={!canRemove}

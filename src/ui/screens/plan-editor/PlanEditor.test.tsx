@@ -64,9 +64,12 @@ describe('PlanEditor', () => {
     await user.type(teamSize, 'abc');
     expect(teamSize).toHaveAttribute('aria-invalid', 'false');
     expect(screen.getByTestId('total-cost')).toHaveTextContent('—');
+    // A.3 #3: no "highlighted fields" notice while nothing is highlighted yet.
+    expect(screen.queryByText('Fix the highlighted fields to see the results.')).toBeNull();
 
     await user.tab();
     expect(teamSize).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Fix the highlighted fields to see the results.')).toBeInTheDocument();
     expect(teamSize).toHaveAccessibleDescription('Team size must be a whole number from 1 to 100,000.');
 
     await user.clear(teamSize);

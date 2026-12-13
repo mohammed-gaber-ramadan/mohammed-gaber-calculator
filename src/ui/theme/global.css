@@ -102,6 +102,12 @@ a:hover {
   background-color: var(--color-brand-hover);
 }
 
+/* A link styled as a button keeps the button's text colour, also on hover (a:hover is more specific). */
+a.button--primary,
+a.button--primary:hover {
+  color: var(--color-text);
+}
+
 .button--secondary {
   color: var(--color-text);
   background-color: var(--color-surface);
@@ -440,7 +446,6 @@ a:hover {
   justify-content: space-between;
   gap: var(--space-3);
   min-block-size: var(--size-summary-bar);
-  max-block-size: var(--size-summary-bar);
   padding: var(--space-2) var(--space-4);
   background-color: var(--color-surface);
   border-block-start: var(--border-width) solid var(--color-border-strong);
@@ -479,12 +484,13 @@ a:hover {
 
 @media (max-width: 47.99rem) {
   /* Room for the summary bar, so the last field can scroll clear of it, and focus is never hidden behind it. */
+  /* --summary-bar-height is the bar's measured height (SummaryBar.tsx); the token is the fallback. */
   :root:has(.summary-bar) {
-    scroll-padding-block-end: var(--size-summary-bar);
+    scroll-padding-block-end: var(--summary-bar-height, var(--size-summary-bar));
   }
 
   .plan-editor {
-    padding-block-end: calc(var(--size-summary-bar) + var(--space-8));
+    padding-block-end: calc(var(--summary-bar-height, var(--size-summary-bar)) + var(--space-8));
   }
 
   .card {

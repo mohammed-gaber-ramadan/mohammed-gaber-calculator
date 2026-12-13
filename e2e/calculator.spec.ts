@@ -513,6 +513,18 @@ for (const language of ['en', 'ar'] as const) {
 
       // GR-2 #4: the largest amounts at 360 px wrap with no horizontal scroll.
       await expectNoHorizontalScroll(page);
+      if ((page.viewportSize()?.width ?? 0) < 768) {
+        // The summary bar holds the longest total and the marker without spilling, and the last field
+        // still clears it when focused (WCAG 2.2 Focus Not Obscured).
+        const bar = page.getByTestId('summary-bar');
+        expect(await bar.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+        await cost(page, 50).focus();
+        await page.keyboard.press('Tab');
+        await expect(learners(page, 50)).toBeFocused();
+        const fieldBox = await learners(page, 50).boundingBox();
+        const barBox = await bar.boundingBox();
+        expect(fieldBox && barBox && fieldBox.y + fieldBox.height <= barBox.y).toBe(true);
+      }
 
       // GR-5 #1: time from a change to every figure updated, measured inside the page.
       const elapsed = await page.evaluate(async () => {

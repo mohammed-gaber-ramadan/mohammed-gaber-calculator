@@ -4,7 +4,9 @@ import {
   evaluatePlan,
   isCurrency,
   MAX_COURSES,
+  type Currency,
   type FieldState,
+  type Percent,
   type PlanInput,
 } from '../../../domain';
 import { fieldMessage, type TextField } from '../../fieldMessages';
@@ -25,6 +27,11 @@ interface PlanEditorProps {
 
 /** How long typing must pause before a budget change is announced (S-5 #6). */
 export const ANNOUNCE_DELAY_MS = 500;
+
+type Announcement =
+  | { kind: 'over'; overspend: { amount: bigint; percent: Percent }; currency: Currency }
+  | { kind: 'within' }
+  | null;
 
 /** Where keyboard focus goes after a course is added or removed (S-2 #2). */
 type FocusTarget = { kind: 'field'; field: FieldId } | { kind: 'add' } | null;
@@ -58,38 +65,52 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
 
   // S-5 #6: the status region changes only when the plan goes over or back within budget, and only
   // once typing pauses, so passing through a state mid-number (a budget of 4 on the way to 40,000)
-  // is not announced. A screen reader then announces each change once. While figures show "—", nothing changes.
+  // is not announced. A screen reader then announces each change once. While figures show "—",
+  // nothing changes. A plan that opens over budget is not announced: nothing has changed yet.
   const overspend = figures.budget?.overspend ?? null;
   const over = figures.budget === null ? null : overspend !== null;
-  const overText = overspend
-    ? fillText(t('overBudget'), {
-        amount: formatAmount(overspend.amount, input.currency, language),
-        percent: formatPercent(overspend.percent, language),
-      })
-    : '';
-  const [announcement, setAnnouncement] = useState('');
-  const announcedOver = useRef<boolean | null>(null);
+  const [announced, setAnnounced] = useState<Announcement>(null);
+  const announcedOver = useRef(over);
   useEffect(() => {
     if (over === null) return;
     const timer = setTimeout(() => {
       if (over === announcedOver.current) return;
       const previous = announcedOver.current;
       announcedOver.current = over;
-      if (over) setAnnouncement(overText);
-      else if (previous !== null) setAnnouncement(t('withinBudgetAnnouncement'));
+      if (overspend) setAnnounced({ kind: 'over', overspend, currency: input.currency });
+      else if (previous !== null) setAnnounced({ kind: 'within' });
     }, ANNOUNCE_DELAY_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [over, overText, t]);
+  }, [over, overspend, input.currency]);
+  // Rendered in the current language, so a language switch never leaves the other language's text.
+  const announcement =
+    announced === null
+      ? ''
+      : announced.kind === 'within'
+        ? t('withinBudgetAnnouncement')
+        : fillText(t('overBudget'), {
+            amount: formatAmount(announced.overspend.amount, announced.currency, language),
+            percent: formatPercent(announced.overspend.percent, language),
+          });
 
-  // A.3 #3: figures that show "—" because a field used in a calculation holds an invalid value.
-  const calculationStates: FieldState<unknown>[] = [
-    fields.teamSize,
-    fields.budget,
-    ...fields.courses.flatMap((c) => [c.costPerLearner, c.learners]),
+  // A.3 #3: figures show "—" because a field used in a calculation holds an invalid value. The notice
+  // points at highlighted fields only once one is highlighted (its message is shown).
+  const calculationStates: [FieldId, FieldState<unknown>][] = [
+    ['teamSize', fields.teamSize],
+    ['budget', fields.budget],
+    ...state.courseKeys.flatMap((key, index): [FieldId, FieldState<unknown>][] => {
+      const c = fields.courses[index];
+      return c
+        ? [
+            [courseFieldId(key, 'costPerLearner'), c.costPerLearner],
+            [courseFieldId(key, 'learners'), c.learners],
+          ]
+        : [];
+    }),
   ];
-  const notice = calculationStates.some((s) => s.status === 'invalid')
+  const notice = calculationStates.some(([id, s]) => s.status === 'invalid' && shown.has(id))
     ? t('resultsFixFields')
     : figures.totalCost === null
       ? t('resultsEnterValues')

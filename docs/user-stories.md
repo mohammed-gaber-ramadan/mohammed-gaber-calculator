@@ -29,7 +29,7 @@ As an L&D Manager, I want to enter a team size, a currency and courses with a co
 5. Given team size 1 and one course costing 0.01 × 1 learner, when the figures update, then total cost and cost per employee both show "SAR 0.01".
 6. Given courses costing 0.10 × 1 learner and 0.20 × 1 learner, when the total is calculated, then a domain unit test finds it equal to exactly 0.30 (30 halalas), not 0.30000000000000004.
 7. Given team size 100,000 and 50 courses each costing 1,000,000 × 100,000 learners, when the figures update, then total cost shows "SAR 5,000,000,000,000.00" and cost per employee shows "SAR 50,000,000.00", with no scientific notation and no rounding error.
-8. Given an empty team size, or a team size of 0, 100,001, 2.5 or "abc", when I leave the field, then I see "Team size must be a whole number from 1 to 100,000." and the figures show "—".
+8. Given I clear the team size, or enter a team size of 0, 100,001, 2.5 or "abc", when I leave the field, then I see "Team size must be a whole number from 1 to 100,000." and the figures show "—".
 9. Given a cost per learner of 0, -5, 1,000,000.01 or "abc", when I leave the field, then I see "Cost per learner must be greater than 0 and at most 1,000,000." and the figures show "—". Given 1,000,000 exactly, then it is accepted.
 10. Given team size 25, when I enter 26 learners for a course, then I see "Learners must be a whole number from 1 to 25 (the team size)." Given 25, then it is accepted.
 11. Given Plan E, when I lower the team size to 20, then Course A's learners field (25) shows the learners error and the figures show "—". When I then set Course A's learners to 20, then the error goes away and the figures update.
