@@ -96,3 +96,8 @@ export function formatDateTime(iso: string, language: Language, timeZone?: strin
   }).format(date);
   return `${day}${DATE_TIME_SEPARATOR[language]}${time}`;
 }
+
+/** A stored UTC timestamp as a date in the browser's time zone, e.g. "13 December 2026" (S-9 #1, A.6 #6). */
+export function formatDate(iso: string, language: Language, timeZone?: string): string {
+  return new Intl.DateTimeFormat(DATE_LOCALE[language], { dateStyle: 'long', timeZone }).format(new Date(iso));
+}

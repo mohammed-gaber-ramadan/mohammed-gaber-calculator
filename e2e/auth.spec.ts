@@ -196,7 +196,7 @@ for (const language of ['en', 'ar'] as const) {
 
       await page.goto(`/#/plans/${LAYLA_DRAFT.id}`);
       await expect(heading(page)).toHaveText(LAYLA_DRAFT.name);
-      await expect(page.getByRole('button', { name: /approve|return|اعتماد|إعادة/i })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /^(approve|return|اعتماد|إعادة)/i })).toHaveCount(0);
     });
 
     test('S-12 #8, S-20 #5: the manager opening an Approver address sees no access and a link back to My plans', async ({

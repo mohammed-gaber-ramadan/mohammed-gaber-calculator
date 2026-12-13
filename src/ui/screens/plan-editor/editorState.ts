@@ -1,7 +1,15 @@
 // The plan editor's state: the raw text of every field (PlanInput), a stable key per course row,
 // and which fields show their message (A.3 #2: after the user changes the field and leaves it, or at
 // once for an error caused by another field on a field that already holds a value).
-import { MAX_COURSES, newPlanInput, type CourseInput, type Currency, type PlanInput } from '../../../domain';
+import {
+  evaluatePlan,
+  MAX_COURSES,
+  newPlanInput,
+  type CourseInput,
+  type Currency,
+  type FieldState,
+  type PlanInput,
+} from '../../../domain';
 import { formatInputNumber } from '../../format';
 
 export type PlanFieldId = 'name' | 'periodStart' | 'periodEnd' | 'teamSize' | 'budget';
@@ -25,7 +33,32 @@ export type EditorAction =
   | { type: 'setCourseField'; key: number; field: CourseFieldId; value: string }
   | { type: 'leaveField'; field: FieldId }
   | { type: 'addCourse' }
-  | { type: 'removeCourse'; key: number };
+  | { type: 'removeCourse'; key: number }
+  /** A.3 #2: saving or submitting shows every message at once. */
+  | { type: 'showFields'; fields: FieldId[] };
+
+/**
+ * The fields that block saving (A.3 #4: an invalid value, or no plan name) or submitting (A.3 #5:
+ * anything not valid), in screen order, so focus can go to the first one (S-7 #3, GR-4 #4).
+ */
+export function blockingFields(state: EditorState, mode: 'save' | 'submit'): FieldId[] {
+  const { fields } = evaluatePlan(state.input);
+  const blocks = (fieldState: FieldState<unknown>) =>
+    mode === 'submit' ? fieldState.status !== 'valid' : fieldState.status === 'invalid';
+  const ids: FieldId[] = [];
+  if (fields.name.status !== 'valid') ids.push('name');
+  for (const field of ['periodStart', 'periodEnd', 'teamSize', 'budget'] as const) {
+    if (blocks(fields[field])) ids.push(field);
+  }
+  state.courseKeys.forEach((key, index) => {
+    const course = fields.courses[index];
+    if (!course) return;
+    for (const field of ['name', 'costPerLearner', 'learners'] as const) {
+      if (blocks(course[field])) ids.push(courseFieldId(key, field));
+    }
+  });
+  return ids;
+}
 
 export const courseFieldId = (key: number, field: CourseFieldId): FieldId => `course-${key}-${field}`;
 
@@ -102,6 +135,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         nextKey: state.nextKey + 1,
       };
     }
+    case 'showFields':
+      return { ...state, shown: withAdded(state.shown, action.fields) };
     case 'removeCourse': {
       const index = state.courseKeys.indexOf(action.key);
       // S-2 #4: a plan keeps at least one course.

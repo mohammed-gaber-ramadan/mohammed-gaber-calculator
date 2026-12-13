@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
-import type { Person } from '../domain';
+import type { Person, PlanRecord } from '../domain';
 import { canOpenScreen, startScreenOf, type Screen } from '../workflow';
 import { AppHeader } from './AppHeader';
 import { hrefOf, navigate, useRoute, type Route } from './routing';
 import { useLanguage } from './i18n/LanguageContext';
-import { MyPlansPlaceholder, NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
+import { setFlash } from './flash';
+import { NoAccessScreen, PlaceholderScreen } from './screens/MessageScreens';
+import { MyPlansScreen } from './screens/plan-list/MyPlansScreen';
 import { PlanEditor } from './screens/plan-editor/PlanEditor';
 import { PlanScreen } from './screens/PlanScreen';
+import { outcomeOf } from './screens/planOutcome';
+import { planService } from './services';
+import { LeavePromptProvider } from './unsaved/LeavePromptProvider';
 import { SignInScreen } from './screens/SignInScreen';
 import { useSession } from './session/SessionContext';
 
@@ -37,11 +42,11 @@ export function App() {
   }, [where]);
 
   return (
-    <>
+    <LeavePromptProvider>
       <AppHeader />
       {/* A.5 #4: signed out, every address shows the sign-in screen and loads no plan data. */}
       {person ? <SignedInScreen person={person} route={route} /> : <SignInScreen />}
-    </>
+    </LeavePromptProvider>
   );
 }
 
@@ -49,13 +54,48 @@ function SignedInScreen({ person, route }: { person: Person; route: Route }) {
   if (route.kind === 'plan') return <PlanScreen key={`${person.id}:${route.id}`} person={person} id={route.id} />;
   const screen = route.kind === 'screen' ? route.screen : startScreenOf(person.role);
   if (!canOpenScreen(person.role, screen)) return <NoAccessScreen person={person} />;
-  if (screen === 'new-plan') return <NewPlanScreen />;
-  if (screen === 'my-plans') return <MyPlansPlaceholder />;
+  if (screen === 'new-plan') return <NewPlanScreen person={person} />;
+  if (screen === 'my-plans') return <MyPlansScreen person={person} />;
   return <PlaceholderScreen heading={SCREEN_HEADINGS[screen]} />;
 }
 
-/** S-1 to S-5: a new plan in the editor. Saving comes in slice 5. */
-function NewPlanScreen() {
+/**
+ * A new plan in the editor (S-1 to S-5). The first save creates the Draft (S-6 #1) and moves to the plan's
+ * own address without a new history entry, so Back does not return to an empty form. Submitting a new
+ * plan creates it and then submits it (S-7).
+ */
+function NewPlanScreen({ person }: { person: Person }) {
   const { t } = useLanguage();
-  return <PlanEditor heading={t('newPlanHeading')} />;
+  // Set once the plan exists, so a retry after a failed submit does not create it twice.
+  const created = useRef<PlanRecord | null>(null);
+  const openPlan = (plan: PlanRecord, message: 'draftSaved' | 'planSubmitted') => {
+    setFlash(message);
+    navigate({ kind: 'plan', id: plan.id }, { replace: true });
+  };
+  return (
+    <PlanEditor
+      heading={t('newPlanHeading')}
+      onSave={async (input) => {
+        const existing = created.current;
+        const result = existing
+          ? await planService.save(person, existing.id, existing.version, input)
+          : await planService.create(person, input);
+        return outcomeOf(result, (plan) => {
+          openPlan(plan, 'draftSaved');
+        });
+      }}
+      onSubmit={async (input) => {
+        let plan = created.current;
+        if (!plan) {
+          const made = await planService.create(person, input);
+          if (!made.ok) return outcomeOf(made, () => undefined);
+          plan = made.value;
+          created.current = plan;
+        }
+        return outcomeOf(await planService.submit(person, plan.id, plan.version, input), (next) => {
+          openPlan(next, 'planSubmitted');
+        });
+      }}
+    />
+  );
 }

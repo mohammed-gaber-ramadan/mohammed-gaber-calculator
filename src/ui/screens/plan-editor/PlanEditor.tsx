@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   CURRENCIES,
   evaluatePlan,
@@ -11,19 +11,45 @@ import {
 } from '../../../domain';
 import { fieldMessage, type TextField } from '../../fieldMessages';
 import { currencyName, formatAmount, formatPercent, formatPeriod } from '../../format';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { fillText } from '../../i18n/fill';
+import type { MessageKey } from '../../i18n/en';
+import { clearUnsavedCheck, registerUnsavedCheck } from '../../unsaved/leaveGuard';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { CourseRow } from './CourseRow';
-import { courseFieldId, editorReducer, initialEditorState, type FieldId, type PlanFieldId } from './editorState';
+import {
+  blockingFields,
+  courseFieldId,
+  editorReducer,
+  initialEditorState,
+  type FieldId,
+  type PlanFieldId,
+} from './editorState';
 import { Field } from './Field';
 import { ResultsPanel } from './ResultsPanel';
 import { SummaryBar } from './SummaryBar';
 
+/** What a save or submit came to. `after` runs once the editor has recorded the save (e.g. to move on). */
+export type ActionOutcome = { ok: true; after?: () => void } | { ok: false; problem: 'storage' | 'conflict' };
+
 interface PlanEditorProps {
   heading: string;
-  /** The plan to start from; a new plan when left out. Slice 5 passes a saved plan. */
+  /** The plan to start from; a new plan when left out. */
   initial?: PlanInput;
+  /** Shown above the form, e.g. the latest return reason (S-11 #1). */
+  banner?: ReactNode;
+  /** Shown below the form, e.g. the plan's history. */
+  footer?: ReactNode;
+  /** A message to show on arrival, e.g. "Draft saved" after a new plan moved to its own address. */
+  initialMessage?: MessageKey | null;
+  /** Resubmit wording for a Returned plan (S-11 #3). */
+  resubmit?: boolean;
+  onSave?: (input: PlanInput) => Promise<ActionOutcome>;
+  onSubmit?: (input: PlanInput) => Promise<ActionOutcome>;
 }
+
+/** The message under the Save and Submit buttons: a confirmation, or why nothing happened. */
+type FormMessage = { kind: 'status' | 'error'; key: MessageKey } | null;
 
 /** How long typing must pause before a budget change is announced (S-5 #6). */
 export const ANNOUNCE_DELAY_MS = 500;
@@ -37,18 +63,42 @@ type Announcement =
 type FocusTarget = { kind: 'field'; field: FieldId } | { kind: 'add' } | null;
 
 /** The plan editor: every field, with every figure updated as the user types (S-1 to S-5). */
-export function PlanEditor({ heading, initial }: PlanEditorProps) {
+export function PlanEditor({
+  heading,
+  initial,
+  banner,
+  footer,
+  initialMessage = null,
+  resubmit = false,
+  onSave,
+  onSubmit,
+}: PlanEditorProps) {
   const { t, language } = useLanguage();
   const [state, dispatch] = useReducer(editorReducer, initial, initialEditorState);
   const evaluation = useMemo(() => evaluatePlan(state.input), [state.input]);
   const { fields, figures } = evaluation;
   const { input, shown } = state;
 
+  // S-6 #7: unsaved changes are anything that differs from what was last saved (or from a new plan).
+  // Both are set in effects (refs are not touched during render); the first effect run records the start.
+  const currentText = useRef('');
+  const savedText = useRef<string | null>(null);
+  useEffect(() => {
+    currentText.current = JSON.stringify(input);
+    savedText.current ??= currentText.current;
+  }, [input]);
+  useEffect(() => registerUnsavedCheck(() => currentText.current !== savedText.current), []);
+
+  const [message, setMessage] = useState<FormMessage>(initialMessage ? { kind: 'status', key: initialMessage } : null);
+  const [busy, setBusy] = useState(false);
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+
   const baseId = useId();
   const domId = (field: FieldId) => `${baseId}${field}`;
   const headingId = `${baseId}heading`;
   const resultsHeadingId = `${baseId}results`;
   const addButton = useRef<HTMLButtonElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
 
   // Set by a click handler, applied once the new rows are on screen.
   const pendingFocus = useRef<FocusTarget>(null);
@@ -116,14 +166,56 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
       ? t('resultsEnterValues')
       : null;
 
+  /** A.3 #2: show every message that blocks the action, and move focus to the first (S-7 #3, GR-4 #4). */
+  const blocked = (mode: 'save' | 'submit'): boolean => {
+    const problems = blockingFields(state, mode);
+    if (problems.length === 0) return false;
+    dispatch({ type: 'showFields', fields: problems });
+    setMessage({ kind: 'error', key: mode === 'save' ? 'fixBeforeSaving' : 'fixBeforeSubmitting' });
+    const first = problems[0];
+    if (first !== undefined) pendingFocus.current = { kind: 'field', field: first };
+    return true;
+  };
+
+  const run = async (action: (input: PlanInput) => Promise<ActionOutcome>, done: MessageKey) => {
+    setBusy(true);
+    const sent = input;
+    const outcome = await action(sent).catch((): ActionOutcome => ({ ok: false, problem: 'storage' }));
+    setBusy(false);
+    if (!outcome.ok) {
+      // S-6 #8, #9: nothing is saved and every entry stays on screen.
+      setMessage({ kind: 'error', key: outcome.problem === 'conflict' ? 'planConflict' : 'saveFailed' });
+      return;
+    }
+    savedText.current = JSON.stringify(sent);
+    setMessage({ kind: 'status', key: done });
+    outcome.after?.();
+  };
+
+  const save = () => {
+    if (!onSave || busy || blocked('save')) return;
+    void run(onSave, 'draftSaved');
+  };
+
+  const submit = () => {
+    if (!onSubmit || busy || blocked('submit')) return;
+    // S-7 #2, S-11 #5: an over-budget plan asks first.
+    if (figures.budget?.overspend) setConfirmingSubmit(true);
+    else void run(onSubmit, 'planSubmitted');
+  };
+
+  const overspendNow = figures.budget?.overspend ?? null;
+
   const atMaximum = input.courses.length >= MAX_COURSES;
   const teamSize = fields.teamSize.status === 'valid' ? fields.teamSize.value : null;
 
   return (
     <main className="app-main plan-editor">
       <h1 id={headingId} tabIndex={-1} className="plan-editor__heading">
-        {heading}
+        {/* A saved plan's name is user text: isolated in its own direction, aligned with the page (A.6 #5). */}
+        <bdi>{heading}</bdi>
       </h1>
+      {banner}
       <div className="plan-editor__layout">
         <form
           className="plan-editor__form"
@@ -284,6 +376,52 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
               )}
             </div>
           </section>
+
+          {(onSave ?? onSubmit) && (
+            <div className="plan-editor__actions" data-testid="plan-actions">
+              <div className="plan-editor__buttons">
+                {onSave && (
+                  <button type="button" className="button button--secondary" disabled={busy} onClick={save}>
+                    {t('saveDraft')}
+                  </button>
+                )}
+                {onSubmit && (
+                  <button
+                    ref={submitButton}
+                    type="button"
+                    className="button button--primary"
+                    disabled={busy}
+                    onClick={submit}
+                  >
+                    {t(resubmit ? 'resubmitForApproval' : 'submitForApproval')}
+                  </button>
+                )}
+              </div>
+              {/* A confirmation is announced politely; a failure at once. */}
+              <div role="status" data-testid="plan-status-message">
+                {message?.kind === 'status' && <p className="notice notice--success">{t(message.key)}</p>}
+              </div>
+              <div role="alert" data-testid="plan-error-message">
+                {message?.kind === 'error' && (
+                  <div className="notice notice--error">
+                    <p>{t(message.key)}</p>
+                    {message.key === 'planConflict' && (
+                      <button
+                        type="button"
+                        className="button button--secondary"
+                        onClick={() => {
+                          clearUnsavedCheck();
+                          window.location.reload();
+                        }}
+                      >
+                        {t('reload')}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </form>
 
         <ResultsPanel
@@ -306,9 +444,33 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
         }}
       />
 
+      {footer}
+
       <p className="visually-hidden" role="status" data-testid="budget-announcement">
         {announcement}
       </p>
+
+      <ConfirmDialog
+        open={confirmingSubmit}
+        message={
+          overspendNow
+            ? fillText(t('overBudgetConfirm'), {
+                amount: formatAmount(overspendNow.amount, input.currency, language),
+                percent: formatPercent(overspendNow.percent, language),
+              })
+            : ''
+        }
+        confirmLabel={t('submitAnyway')}
+        returnFocusTo={submitButton}
+        cancelLabel={t('cancel')}
+        onConfirm={() => {
+          setConfirmingSubmit(false);
+          if (onSubmit) void run(onSubmit, 'planSubmitted');
+        }}
+        onCancel={() => {
+          setConfirmingSubmit(false);
+        }}
+      />
     </main>
   );
 }
