@@ -74,7 +74,21 @@ Not deployed yet.
 
 ## Demo credentials
 
-Added in slice 3 (DR-3), labelled "Public demo credentials, not secret".
+**Public demo credentials, not secret.** They are shown on the sign-in screen too, where choosing an account fills them in.
+
+| Role | Name | Email | Password |
+|---|---|---|---|
+| L&D Manager | Layla Hassan | `layla.manager@demo.example` | `Demo-Manager-2026` |
+| Finance/HR Approver | Omar Saeed | `omar.approver@demo.example` | `Demo-Approver-2026` |
+
+`.example` is a reserved domain, so no real mailbox is named.
+
+## Known limitations
+
+- Sign-in is a client-side demo only. It shows role-based access; it is not real security.
+- The sign-in is kept in the browser's `localStorage` (`tbc.session`). Anyone who edits it in the browser's developer tools can act as the other demo person.
+- The credentials are public by design (DR-3).
+- Real authentication with organisation accounts is a planned story, S-22 in [user-stories.md](docs/user-stories.md).
 
 ## How it was built
 
@@ -98,7 +112,8 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - No backend: plans are stored in the browser's `localStorage`, behind a repository interface that a backend API could replace.
 - Each plan is stored under its own key, `tbc.plan.<id>`, so one damaged plan can't stop the others from loading. `tbc.schemaVersion` (currently `1`) is written with the data; if the app finds a version it doesn't know, it reports that storage can't be used and changes nothing. `tbc.sampleLoaded` records when the sample plans were loaded, so they load only once. `tbc.language` holds the language choice and is kept by a demo-data reset.
 - Demo people (Appendix A.5): Layla Hassan (L&D Manager), Omar Saeed (Finance/HR Approver) and Karim Nabil (a second manager with no sign-in, who owns sample plans). Sample plan dates are set relative to when the samples are first loaded.
-- Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security.
+- Sign-in uses two static demo accounts. They demonstrate role-based access; they are not real security. The email is matched after trimming spaces and ignoring case; the password must match exactly (Appendix A.5 #9). `tbc.session` holds the signed-in person's id until sign-out, and a demo-data reset keeps it.
+- Addresses use hash routes (`#/plans`, `#/plans/<id>`, `#/approvals`), so the app works on any static host without server rewrite rules.
 - One currency per plan: SAR, AED, QAR, KWD, EGP or USD. No VAT or discounts.
 - Both languages use Western digits (0 to 9).
 - Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
