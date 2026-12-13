@@ -22,6 +22,9 @@ describe('layer rules (CLAUDE.md architecture)', () => {
     ['src/workflow/x.ts', "import { x } from '../ui/y';\nexport const z = x;\n"],
     ['src/data/x.ts', "import { x } from '../workflow/y';\nexport const z = x;\n"],
     ['src/data/x.ts', "import { x } from '../ui/y';\nexport const z = x;\n"],
+    ['src/domain/x.ts', "import { readFileSync } from 'node:fs';\nexport const r = readFileSync;\n"],
+    ['src/workflow/x.ts', "import { readFileSync } from 'fs';\nexport const r = readFileSync;\n"],
+    ['src/domain/x.ts', "import { x } from '../main';\nexport const z = x;\n"],
   ])('forbids %s importing: %s', async (filePath, code) => {
     expect(await ruleIds(filePath, code)).toContain('no-restricted-imports');
   });
@@ -29,6 +32,8 @@ describe('layer rules (CLAUDE.md architecture)', () => {
   it.each([
     ['src/domain/x.ts', 'export const v = localStorage.getItem("k");\n'],
     ['src/workflow/x.ts', 'export const v = window.location.href;\n'],
+    ['src/domain/x.ts', 'export const v = globalThis.localStorage;\n'],
+    ['src/workflow/x.ts', 'export const v = location.href;\n'],
   ])('forbids browser APIs in %s', async (filePath, code) => {
     expect(await ruleIds(filePath, code)).toContain('no-restricted-globals');
   });

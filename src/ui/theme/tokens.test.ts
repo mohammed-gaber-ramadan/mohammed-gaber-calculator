@@ -64,6 +64,25 @@ describe('design tokens (GR-3 groundwork)', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('GR-3 #1: colour properties in UI CSS use only tokens or colour-free keywords', () => {
+    const colourProperty = /color|background|border|outline|fill|stroke|shadow/;
+    const allowed = /^(transparent|currentcolor|inherit|initial|unset|none|solid|dashed|dotted)$/i;
+    const offenders: string[] = [];
+    for (const file of listFiles(join(process.cwd(), 'src', 'ui'))) {
+      if (!file.endsWith('.css') || file.endsWith('tokens.css')) continue;
+      const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const [, property = '', value = ''] of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/gi)) {
+        if (!colourProperty.test(property)) continue;
+        const leftover = value
+          .replace(/var\([^)]*\)/g, ' ')
+          .split(/\s+/)
+          .filter((word) => word !== '' && !allowed.test(word) && !/^-?[\d.]+(px|rem|em|%)?$/.test(word));
+        if (leftover.length > 0) offenders.push(`${file}: ${property}: ${value.trim()}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('contrastRatio rejects a value that is not #rrggbb', () => {
     expect(() => contrastRatio('red', '#ffffff')).toThrow(/#rrggbb/);
   });
