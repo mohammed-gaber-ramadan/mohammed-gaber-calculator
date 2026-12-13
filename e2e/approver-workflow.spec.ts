@@ -200,7 +200,7 @@ for (const language of ['en', 'ar'] as const) {
 
     // ---------- S-16: review ----------
 
-    test('S-16 #1, #2: a submitted Plan E shows every course and figure the manager saw, with the same warning', async ({
+    test('S-16 #1, #2, S-21 #3: a submitted Plan E shows every course and figure the manager saw, with the same warning in the interface language', async ({
       page,
     }) => {
       await signIn(page);

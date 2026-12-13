@@ -21,15 +21,22 @@ const ENGLISH_FRAGMENTS = [
 /**
  * Returns the English interface fragments found on the page. It ignores user-entered data and values that
  * are isolated in their own direction (plan, course and person names, reasons, amounts and dates, all in
- * <bdi> or dir="auto"), the sign-in screen's demo emails, and three-letter currency codes.
+ * <bdi> or dir="auto"), left-to-right values such as the demo emails and passwords (dir="ltr"), and
+ * three-letter currency codes.
  */
 export async function englishLeaks(page: Page): Promise<string[]> {
   return page.evaluate((fragments) => {
-    const clone = document.body.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('bdi, [dir="auto"], script, style, input, textarea').forEach((element) => {
-      element.remove();
-    });
-    const text = (clone.textContent ?? '')
+    // Text nodes, each kept apart with a space, so words from neighbouring elements never run together.
+    const skipped = 'bdi, [dir="auto"], [dir="ltr"], script, style, textarea';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // Only elements inside <body>: <html> itself carries dir="ltr" in English.
+      const isolated = node.parentElement?.closest(skipped);
+      if (!isolated || !document.body.contains(isolated)) parts.push(node.textContent ?? '');
+    }
+    const text = parts
+      .join(' ')
       .replace(/[\w.+-]+@[\w.-]+/g, ' ')
       .replace(/\b[A-Z]{3}\b/g, ' ');
     const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
