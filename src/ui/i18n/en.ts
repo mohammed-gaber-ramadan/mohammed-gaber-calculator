@@ -20,6 +20,26 @@ export const en = {
   roleApprover: 'Finance/HR Approver',
   signOut: 'Sign out',
 
+  // "How to use" guide (GR-1)
+  howToUse: 'How to use',
+  close: 'Close',
+  guideManagerHeading: 'How to use: L&D Manager',
+  guideManagerStep1: 'Choose New plan, then enter the team size, the currency, and each course with its cost per learner and number of learners.',
+  guideManagerStep2:
+    'Read the results as you type: total cost, cost per employee, budget used and remaining, employees covered, and any over-budget warning.',
+  guideManagerStep3: 'Give the plan a name and a period, then choose Save draft to finish it later.',
+  guideManagerStep4: 'Choose Submit for approval. If the plan is over budget, you are asked to confirm first.',
+  guideManagerStep5:
+    'If a plan is returned, open it from My plans, read the reason at the top, make the changes and choose Resubmit for approval.',
+  guideManagerTip: 'To see the approver’s side, sign out and sign in as the demo approver.',
+  guideApproverHeading: 'How to use: Finance/HR Approver',
+  guideApproverStep1: 'Start on Awaiting decision, which lists submitted plans with the oldest submission first.',
+  guideApproverStep2: 'Open a plan to review its courses, every figure the manager saw, and its history.',
+  guideApproverStep3: 'Choose Approve and confirm to approve the plan. This cannot be undone.',
+  guideApproverStep4: 'Or choose Return and give a reason of 10 to 500 characters, so the manager knows what to change.',
+  guideApproverStep5: 'Open Decided to see the plans you have approved or returned.',
+  guideApproverTip: 'To see the manager’s side, sign out and sign in as the demo L&D Manager.',
+
   // Screens
   myPlansHeading: 'My plans',
   newPlanHeading: 'New plan',

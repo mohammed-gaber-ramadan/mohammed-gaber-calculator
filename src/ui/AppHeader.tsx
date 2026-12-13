@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { GuideDialog } from './components/GuideDialog';
 import { useLanguage } from './i18n/LanguageContext';
 import { otherLanguage } from './i18n/language';
 import { roleLabelKey } from './roleLabel';
@@ -8,6 +10,8 @@ export function AppHeader() {
   const { language, setLanguage, t } = useLanguage();
   const { person, signOut } = useSession();
   const target = otherLanguage(language);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideButton = useRef<HTMLButtonElement>(null);
 
   return (
     <header className="app-header">
@@ -19,6 +23,20 @@ export function AppHeader() {
             <bdi className="app-header__person-name">{person.name}</bdi>
             <span>{t(roleLabelKey(person.role))}</span>
           </span>
+        )}
+        {/* GR-1: the guide for the signed-in role. */}
+        {person && (
+          <button
+            ref={guideButton}
+            type="button"
+            className="button button--secondary"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setGuideOpen(true);
+            }}
+          >
+            {t('howToUse')}
+          </button>
         )}
         <button
           type="button"
@@ -45,6 +63,16 @@ export function AppHeader() {
           </button>
         )}
       </div>
+      {person && (
+        <GuideDialog
+          open={guideOpen}
+          role={person.role}
+          returnFocusTo={guideButton}
+          onClose={() => {
+            setGuideOpen(false);
+          }}
+        />
+      )}
     </header>
   );
 }
