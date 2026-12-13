@@ -639,7 +639,7 @@ Currency SAR, team size 25.
 | Courses | 1 to 50 courses per plan | "Add at least one course." / "A plan can have at most 50 courses." |
 | Course name | Required, 1–100 characters after trimming spaces | "Course name is required." / "Course name must be 100 characters or fewer." |
 | Cost per learner | Greater than 0, at most 1,000,000, at most the currency's decimal places (A.1) | "Cost per learner must be greater than 0 and at most 1,000,000." / "Use at most 3 decimal places for KWD." |
-| Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." |
+| Learners | Whole number from 1 to the team size | "Learners must be a whole number from 1 to 25 (the team size)." / with no valid team size (A.3 #8): "Learners must be a whole number from 1 to 100,000." |
 | Return reason | 10–500 characters after trimming spaces | "Reason must be 10 to 500 characters." |
 
 1. Number fields accept Western digits (0–9), Arabic-Indic digits (٠–٩) and Extended Arabic-Indic digits (۰–۹, as typed on Persian and Urdu keyboards), and convert both Arabic-Indic forms to Western digits. They accept optional thousands separators and one decimal point. Leading and trailing spaces are ignored. Anything else, such as letters, a minus sign or "1e5", is invalid. In detail:
@@ -653,7 +653,7 @@ Currency SAR, team size 25.
 5. **Submitting or resubmitting** needs every field valid, at least one course and a budget.
 6. All user-entered text is stored and shown exactly as typed, and always rendered as text, never as markup.
 7. **Text length** limits count Unicode code points after trimming spaces, so each Arabic letter or emoji counts as one character.
-8. **Which figures show "—"** (A.1 #9): an empty or invalid team size hides every figure, because learner limits depend on it. Until the team size is valid, learners are checked against the largest team size, 100,000. An empty or invalid cost per learner or learners in any course hides that course's cost and every plan figure. An empty or invalid budget hides only budget used, remaining, employees covered and overspend; total cost and cost per employee are still shown. Plan name, period and course names never hide a figure.
+8. **Which figures show "—"** (A.1 #9): an empty or invalid team size hides every figure, because learner limits depend on it. Until the team size is valid, learners are checked against the largest team size, 100,000. Their message then names that limit without "(the team size)". An empty or invalid cost per learner or learners in any course hides that course's cost and every plan figure. An empty or invalid budget hides only budget used, remaining, employees covered and overspend; total cost and cost per employee are still shown. Plan name, period and course names never hide a figure.
 
 ### A.4 Plan statuses and history
 

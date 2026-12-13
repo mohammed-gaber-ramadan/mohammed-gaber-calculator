@@ -87,6 +87,18 @@ describe('PlanEditor', () => {
     );
   });
 
+  it('A.3: with no valid team size, the learners message names 100,000 without "(the team size)"', async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const learners = within(course(1)).getByLabelText('Learners');
+    await user.type(learners, '200000');
+    await user.tab();
+    expect(learners).toHaveAccessibleDescription('Learners must be a whole number from 1 to 100,000.');
+
+    await user.type(screen.getByLabelText('Team size'), '25');
+    expect(learners).toHaveAccessibleDescription('Learners must be a whole number from 1 to 25 (the team size).');
+  });
+
   it('S-5 #6: the status region changes once when the plan goes over budget and once when it comes back', async () => {
     const user = userEvent.setup();
     renderEditor();

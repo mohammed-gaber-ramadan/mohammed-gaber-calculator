@@ -72,6 +72,7 @@ export const ar: Messages = {
   errorCost: 'يجب أن تكون التكلفة لكل متعلّم أكبر من 0 وألا تزيد على {max}.',
   errorBudget: 'يجب أن تكون الميزانية أكبر من 0 وألا تزيد على {max}.',
   errorLearners: 'يجب أن يكون عدد المتعلّمين عددًا صحيحًا من 1 إلى {max} (حجم الفريق).',
+  errorLearnersNoTeamSize: 'يجب أن يكون عدد المتعلّمين عددًا صحيحًا من 1 إلى {max}.',
   errorDecimals: 'استخدم {places} منازل عشرية على الأكثر لعملة {currency}.',
   errorTooFewCourses: 'أضف دورة واحدة على الأقل.',
   errorTooManyCourses: 'يمكن أن تضم الخطة {max} دورة على الأكثر.',

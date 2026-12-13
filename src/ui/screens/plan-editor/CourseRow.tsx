@@ -14,6 +14,8 @@ interface CourseRowProps {
   fields: CourseFields;
   cost: bigint | null;
   currency: Currency;
+  /** Whether a valid team size is entered; it sets the learners message (A.3). */
+  teamSizeKnown: boolean;
   canRemove: boolean;
   shown: ReadonlySet<FieldId>;
   domId: (field: FieldId) => string;
@@ -30,6 +32,7 @@ export function CourseRow({
   fields,
   cost,
   currency,
+  teamSizeKnown,
   canRemove,
   shown,
   domId,
@@ -42,7 +45,7 @@ export function CourseRow({
   const messageOf = (field: CourseFieldId): string | null => {
     const state = fields[field];
     if (state.status === 'valid' || !shown.has(id(field))) return null;
-    return fieldMessage(state.error, t, language, 'courseName');
+    return fieldMessage(state.error, t, language, 'courseName', teamSizeKnown);
   };
   const legend = fillText(t('courseLegend'), { number: String(number) });
   const name = course.name.trim();

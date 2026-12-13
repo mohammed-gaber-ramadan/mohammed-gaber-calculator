@@ -223,6 +223,7 @@ export function PlanEditor({ heading, initial }: PlanEditorProps) {
                     fields={courseFields}
                     cost={figures.courseCosts[index] ?? null}
                     currency={input.currency}
+                    teamSizeKnown={fields.teamSize.status === 'valid'}
                     canRemove={input.courses.length > 1}
                     shown={shown}
                     domId={domId}

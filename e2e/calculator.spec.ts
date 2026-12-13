@@ -260,6 +260,13 @@ for (const language of ['en', 'ar'] as const) {
       await expectNoMessage(learners(page, 1));
     });
 
+    test('A.3: with no valid team size, the learners message names 100,000 without "(the team size)"', async ({ page }) => {
+      await enter(learners(page, 1), '200000');
+      await expectMessage(learners(page, 1), fill(t.errorLearnersNoTeamSize, { max: await count(page, 100_000) }));
+      await enter(teamSize(page), '25');
+      await expectMessage(learners(page, 1), fill(t.errorLearners, { max: '25' }));
+    });
+
     test('S-1 #11: lowering the team size to 20 flags Course A learners; 20 learners clears it', async ({ page }) => {
       await typePlanE(page);
       await teamSize(page).fill('20');

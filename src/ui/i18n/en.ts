@@ -76,6 +76,7 @@ export const en = {
   errorCost: 'Cost per learner must be greater than 0 and at most {max}.',
   errorBudget: 'Budget must be greater than 0 and at most {max}.',
   errorLearners: 'Learners must be a whole number from 1 to {max} (the team size).',
+  errorLearnersNoTeamSize: 'Learners must be a whole number from 1 to {max}.',
   errorDecimals: 'Use at most {places} decimal places for {currency}.',
   errorTooFewCourses: 'Add at least one course.',
   errorTooManyCourses: 'A plan can have at most {max} courses.',

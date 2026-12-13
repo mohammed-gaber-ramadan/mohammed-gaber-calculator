@@ -33,6 +33,8 @@ export function fieldMessage(
   t: (key: MessageKey) => string,
   language: Language,
   textField: TextField = 'planName',
+  /** False while no valid team size is entered: learners are then checked against 100,000 (A.3 #8). */
+  teamSizeKnown = true,
 ): string {
   const count = (value: bigint | number) => formatCount(value, language);
   switch (error.code) {
@@ -47,7 +49,7 @@ export function fieldMessage(
     case 'budgetRange':
       return fillText(t('errorBudget'), { max: count(BUDGET_MAX) });
     case 'learnersRange':
-      return fillText(t('errorLearners'), { max: count(error.max) });
+      return fillText(t(teamSizeKnown ? 'errorLearners' : 'errorLearnersNoTeamSize'), { max: count(error.max) });
     case 'tooManyDecimals':
       return fillText(t('errorDecimals'), { places: count(error.places), currency: error.currency });
     case 'reasonLength':
