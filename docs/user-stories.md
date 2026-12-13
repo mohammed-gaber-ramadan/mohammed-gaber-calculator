@@ -272,7 +272,7 @@ As a Finance/HR Approver, I want a list of the plans waiting for my decision, wi
 
 1. Given plans submitted by both managers, when I sign in, then I land on "Awaiting decision", which lists every Submitted plan, the oldest submission first. Each row shows the plan name, manager name, period, total cost, budget and submission date.
 2. Given a submitted plan is over budget, then its row shows an over-budget marker with the overspend percentage.
-3. Given I open "Decided", then I see every Approved and Returned plan, the most recent decision first.
+3. Given I open "Decided", then I see every Approved and Returned plan, the most recent decision first, sorted by the stored UTC decision time (A.6 #6).
 4. Given a manager has Draft plans, then none of them appear in either list.
 5. Given no plans are awaiting a decision, then I see "No plans are waiting for your decision."
 6. Given I approve or return a plan, when I go back to the list, then that plan has moved from "Awaiting decision" to "Decided".
@@ -323,6 +323,7 @@ As a Finance/HR Approver, I want to return a submitted plan to its manager with 
 4. Given a reason of exactly 500 characters, then it is accepted. Given I type or paste more than 500 characters, then I see "Reason must be 10 to 500 characters." and cannot confirm until the reason is 500 or fewer.
 5. Given I start a return and then cancel, then the plan stays Submitted and the reason is discarded.
 6. Given the plan stopped being Submitted after I opened it, when I confirm the return, then I see "This plan is no longer waiting for a decision." and nothing changes.
+7. Given I have typed a return reason and not confirmed it, when I try to leave the plan, then I am asked "Leave without saving? Your changes will be lost." as in S-6 #7. Choosing to stay keeps the reason.
 
 ### S-19: See a plan's full history
 
@@ -334,7 +335,7 @@ As a Finance/HR Approver, I want to see every round of a plan's history, so that
 
 **Acceptance criteria**
 
-1. Given a plan that was submitted, returned, resubmitted and approved, when I open its history, then I see four entries, oldest first: Submitted, Returned (with its reason), Resubmitted and Approved, each with the actor's name and the date and time.
+1. Given a plan that was submitted, returned, resubmitted and approved, when I open its history, then I see five entries, oldest first: Created, Submitted, Returned (with its reason), Resubmitted and Approved, each with the actor's name and the date and time.
 2. Given a plan returned twice, then each return shows its own reason.
 3. Given a plan that was never returned, then its history has no return entries and shows no empty reason.
 
