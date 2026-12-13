@@ -643,6 +643,21 @@ for (const language of ['en', 'ar'] as const) {
         (element) => getComputedStyle(element.parentElement ?? element, '::after').content,
       );
       expect(arrow).not.toBe('none');
+      // The chevron points down in both languages (drawn from the right and bottom borders, then
+      // rotated), and sits at the inline end: right in English, left in Arabic.
+      const chevron = await select.evaluate((element) => {
+        const wrapper = element.parentElement ?? element;
+        const style = getComputedStyle(wrapper, '::after');
+        const box = wrapper.getBoundingClientRect();
+        return {
+          right: style.borderRightWidth,
+          bottom: style.borderBottomWidth,
+          left: style.borderLeftWidth,
+          top: style.borderTopWidth,
+          nearRight: parseFloat(style.right) < box.width / 2,
+        };
+      });
+      expect(chevron).toEqual({ right: '2px', bottom: '2px', left: '0px', top: '0px', nearRight: language === 'en' });
       const names = await page.evaluate(
         (lang) => new Intl.DisplayNames([lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB'], { type: 'currency' }).of('KWD') ?? '',
         language,

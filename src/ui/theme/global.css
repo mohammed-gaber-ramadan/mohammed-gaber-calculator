@@ -425,7 +425,8 @@ a.button--primary:hover {
   cursor: not-allowed;
 }
 
-/* Select with its own chevron, drawn from two borders, at the inline end so it mirrors in Arabic. */
+/* Select with its own chevron, at the inline end (left in Arabic). It points down in both directions,
+   so it is drawn from physical borders: logical ones would turn it sideways in right-to-left text. */
 .select {
   position: relative;
 }
@@ -437,8 +438,8 @@ a.button--primary:hover {
   inset-inline-end: var(--space-4);
   inline-size: var(--space-2);
   block-size: var(--space-2);
-  border-block-end: var(--border-width-strong) solid var(--color-text);
-  border-inline-end: var(--border-width-strong) solid var(--color-text);
+  border-bottom: var(--border-width-strong) solid var(--color-text);
+  border-right: var(--border-width-strong) solid var(--color-text);
   transform: translateY(-75%) rotate(45deg);
   pointer-events: none;
 }
