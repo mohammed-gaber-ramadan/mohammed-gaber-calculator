@@ -6,7 +6,7 @@ A bilingual training budget calculator for corporate L&D and HR teams, in Englis
 - **Finance/HR Approvers** review submitted plans and approve them, or return them with a reason.
 
 [![CI](https://github.com/mohammed-gaber-ramadan/mohammed-gaber-calculator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mohammed-gaber-ramadan/mohammed-gaber-calculator/actions/workflows/ci.yml)
-![Node](https://img.shields.io/badge/node-%E2%89%A522.22-339933)
+![Node](https://img.shields.io/badge/node-22.22%2B%20%7C%2024.15%2B-339933)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 
@@ -104,9 +104,9 @@ git --version
 node --version
 ```
 
-- Node must be **22.22.2 or later**. `package.json` allows `^22.22.2` or `>=24.15.0`.
-- Node 20 is end of life, and the test tooling needs 22.
-- The app was verified on Node 22.23.5 (with npm 10.9.9). On 13 December 2026 winget's Node LTS is 26.15.0, which the range allows but which was not run here.
+- **Supported Node versions:** 22.22.2 or later in the Node 22 line, or 24.15.0 or later (`package.json` engines: `^22.22.2 || >=24.15.0`). Node 20 is end of life, and Node 23 and 24.0–24.14 are outside the range.
+- **Tested on:** Node 22 in CI (the latest 22.x on each run; 22.23.5 in the slice 0 run), and Node 24.20.0 (npm 11.19.0) on the author's Windows PC, where the local timings in this README were measured.
+- On 13 December 2026 winget's Node LTS is 26.15.0. It is inside the range but was not tested.
 
 **3. Get the code and install** (about 15 seconds on a fast connection):
 
@@ -305,7 +305,7 @@ Every Claude Code session is in [transcripts/](transcripts/):
 
 ## CI
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on Node 22 (22.23.5 in the slice 0 run). Its steps:
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on Node 22: `node-version: 22` takes the latest 22.x on each run (22.23.5 in the slice 0 run). Local runs used Node 24.20.0. Its steps:
 
 1. `npm ci`
 2. Lint and type check
@@ -425,4 +425,4 @@ Which browsers run depends on the trigger:
   - real touch devices;
   - real screen readers (announcements are checked through the live regions in tests);
   - Firefox on the author's machine (it runs in CI on `main`);
-  - Node 26, the current winget LTS (the app was verified on Node 22.23.5).
+  - Node 26, the current winget LTS (tested on Node 22 in CI and Node 24.20.0 locally).
