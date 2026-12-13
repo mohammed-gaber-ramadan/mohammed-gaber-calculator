@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ar } from '../src/ui/i18n/ar';
 import { en } from '../src/ui/i18n/en';
+import { fill } from './helpers/intl';
 import { expectArabicScreen } from './helpers/language-checks';
 import { expectNoHorizontalScroll, expectNoSeriousAxeViolations } from './helpers/page-checks';
 
@@ -70,7 +71,13 @@ for (const language of ['en', 'ar'] as const) {
       await expectGuide(
         page,
         t.guideApproverHeading,
-        [t.guideApproverStep1, t.guideApproverStep2, t.guideApproverStep3, t.guideApproverStep4, t.guideApproverStep5],
+        [
+          t.guideApproverStep1,
+          t.guideApproverStep2,
+          t.guideApproverStep3,
+          fill(t.guideApproverStep4, { min: '10', max: '500' }),
+          t.guideApproverStep5,
+        ],
         t.guideApproverTip,
       );
     });

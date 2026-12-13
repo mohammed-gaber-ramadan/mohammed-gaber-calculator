@@ -36,7 +36,7 @@ export const en = {
   guideApproverStep1: 'Start on Awaiting decision, which lists submitted plans with the oldest submission first.',
   guideApproverStep2: 'Open a plan to review its courses, every figure the manager saw, and its history.',
   guideApproverStep3: 'Choose Approve and confirm to approve the plan. This cannot be undone.',
-  guideApproverStep4: 'Or choose Return and give a reason of 10 to 500 characters, so the manager knows what to change.',
+  guideApproverStep4: 'Or choose Return and give a reason of {min} to {max} characters, so the manager knows what to change.',
   guideApproverStep5: 'Open Decided to see the plans you have approved or returned.',
   guideApproverTip: 'To see the manager’s side, sign out and sign in as the demo L&D Manager.',
 
@@ -158,6 +158,7 @@ export const en = {
   deleteConfirm: 'Delete',
   draftDeleted: 'Draft deleted',
   deleteFailed: 'The draft could not be deleted. Try again.',
+  deleteConflict: 'This draft was changed elsewhere after you opened it, so it wasn’t deleted. Reload to see the latest version.',
 
   // Approver workflow (S-15 to S-19)
   decidedHeading: 'Decided',

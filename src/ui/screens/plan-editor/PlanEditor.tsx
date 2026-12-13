@@ -221,7 +221,7 @@ export function PlanEditor({
     const outcome = await onDelete().catch((): ActionOutcome => ({ ok: false, problem: 'storage' }));
     setBusy(false);
     if (!outcome.ok) {
-      setMessage({ kind: 'error', key: outcome.problem === 'conflict' ? 'planConflict' : 'deleteFailed' });
+      setMessage({ kind: 'error', key: outcome.problem === 'conflict' ? 'deleteConflict' : 'deleteFailed' });
       return;
     }
     clearUnsavedCheck();
@@ -443,7 +443,7 @@ export function PlanEditor({
                 {message?.kind === 'error' && (
                   <div className="notice notice--error">
                     <p>{t(message.key)}</p>
-                    {message.key === 'planConflict' && (
+                    {(message.key === 'planConflict' || message.key === 'deleteConflict') && (
                       <button
                         type="button"
                         className="button button--secondary"

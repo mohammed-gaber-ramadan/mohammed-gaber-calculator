@@ -21,6 +21,11 @@ export function MyPlansScreen({ person }: { person: Person }) {
   const [filter, setFilter] = useState<StatusFilter>('all');
   // S-8 #1: "Draft deleted" after a draft was deleted.
   const [arrival] = useState(() => takeFlash());
+  // The editor that sent the message is gone, so focus would fall to the page: put it on the heading, so
+  // keyboard users keep their place and screen readers read on into the message (GR-4 #2).
+  useEffect(() => {
+    if (arrival) document.getElementById(headingId)?.focus();
+  }, [arrival, headingId]);
 
   useEffect(() => {
     let current = true;

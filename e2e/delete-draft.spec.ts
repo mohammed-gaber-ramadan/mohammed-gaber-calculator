@@ -8,8 +8,9 @@ const MESSAGES = { en, ar } as const;
 const LOCALES = { en: 'en-US', ar: 'ar-EG' } as const;
 const LAYLA = { email: 'layla.manager@demo.example', password: 'Demo-Manager-2026' };
 const DRAFT = { id: 'sample-layla-draft', name: 'Customer service refresh' };
+const SUBMITTED = { id: 'sample-layla-submitted', name: 'Sales onboarding' };
 const NOT_DRAFTS = [
-  { id: 'sample-layla-submitted', name: 'Sales onboarding' },
+  SUBMITTED,
   { id: 'sample-layla-approved', name: 'Finance team upskilling' },
   { id: 'sample-layla-returned', name: 'Leadership programme' },
 ];
@@ -58,6 +59,8 @@ for (const language of ['en', 'ar'] as const) {
       await expect(heading(page)).toHaveText(t.myPlansHeading);
       await expect(page.getByRole('dialog', { name: t.leaveConfirm })).toHaveCount(0);
       await expect(page.getByTestId('list-status-message')).toHaveText(t.draftDeleted);
+      // GR-4 #2: focus is not dropped on the page; it lands on the list's heading, just above the message.
+      await expect(heading(page)).toBeFocused();
       await expect(page.getByRole('link', { name: DRAFT.name })).toHaveCount(0);
       expect(await page.evaluate((key) => localStorage.getItem(key), `tbc.plan.${DRAFT.id}`)).toBeNull();
       await expectNoSeriousAxeViolations(page);
@@ -66,12 +69,28 @@ for (const language of ['en', 'ar'] as const) {
 
     test('S-8 #2: Submitted, Approved and Returned plans show no delete control, in the plan or the list', async ({ page }) => {
       await signIn(page);
-      await expect(page.getByRole('link', { name: NOT_DRAFTS[0]?.name })).toBeVisible();
+      await expect(page.getByRole('link', { name: SUBMITTED.name })).toBeVisible();
       await expect(deleteButton(page)).toHaveCount(0);
       for (const plan of NOT_DRAFTS) {
         await openPlan(page, plan);
         await expect(deleteButton(page)).toHaveCount(0);
       }
+    });
+
+    test('S-8, A.4 #1: deleting a draft changed elsewhere after it was opened is refused, with Reload', async ({ page }) => {
+      await signIn(page);
+      await openPlan(page, DRAFT);
+      // Another tab saves the draft: its stored version moves on.
+      await page.evaluate((key) => {
+        const plan = JSON.parse(localStorage.getItem(key) ?? 'null') as { version: number };
+        localStorage.setItem(key, JSON.stringify({ ...plan, version: plan.version + 1 }));
+      }, `tbc.plan.${DRAFT.id}`);
+      await deleteButton(page).click();
+      await confirm(page).getByRole('button', { name: t.deleteConfirm, exact: true }).click();
+      await expect(page.getByTestId('plan-error-message')).toContainText(t.deleteConflict);
+      await expect(page.getByTestId('plan-error-message').getByRole('button', { name: t.reload })).toBeVisible();
+      await expect(heading(page)).toHaveText(DRAFT.name);
+      expect(await page.evaluate((key) => localStorage.getItem(key), `tbc.plan.${DRAFT.id}`)).not.toBeNull();
     });
 
     test('S-8 #3: a deleted draft\'s address shows "Plan not found"', async ({ page }) => {

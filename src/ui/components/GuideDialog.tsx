@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
-import type { Role } from '../../domain';
+import { RETURN_REASON_MAX, RETURN_REASON_MIN, type Role } from '../../domain';
+import { fillText } from '../i18n/fill';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { MessageKey } from '../i18n/en';
 
@@ -71,7 +72,8 @@ export function GuideDialog({ open, role, onClose, returnFocusTo }: GuideDialogP
       </h2>
       <ol className="guide__steps">
         {guide.steps.map((step) => (
-          <li key={step}>{t(step)}</li>
+          // The reason limits come from the domain (A.3), never restated in the text.
+          <li key={step}>{fillText(t(step), { min: String(RETURN_REASON_MIN), max: String(RETURN_REASON_MAX) })}</li>
         ))}
       </ol>
       <p className="guide__tip">{t(guide.tip)}</p>
