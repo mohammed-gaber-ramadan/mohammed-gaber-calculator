@@ -66,4 +66,4 @@ On first sign-in the app contains a few sample plans in different statuses (Draf
 
 The samples belong to two managers: the signed-in demo L&D Manager and a second manager who has no sign-in in this version. The second manager's plans make two rules testable: the demo L&D Manager never sees them, and the Approver sees the ones that have been submitted.
 
-Either role can use **Reset demo data** to go back to that starting set. This is a demo convenience only: in a production version, resetting data would not be available to either role.
+A **Reset demo data** action, for either role, to go back to that starting set is specified (DR-2) but not built in this version. To start again, clear the site's storage in the browser; the sample plans load at the next sign-in. Either way it is a demo convenience only: in a production version, resetting data would not be available to either role.

@@ -765,6 +765,14 @@ a.button--primary:hover {
   overflow-wrap: anywhere;
 }
 
+/* GR-2 #3: the plan-name link is a touch target of at least 44 x 44 px, even for a short one-line name. */
+.plan-row__name a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch-target);
+  min-width: var(--size-touch-target);
+}
+
 .plan-row__facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

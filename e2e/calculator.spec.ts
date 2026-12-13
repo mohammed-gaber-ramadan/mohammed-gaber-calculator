@@ -453,7 +453,7 @@ for (const language of ['en', 'ar'] as const) {
 
     // ---------- S-5: over-budget warning ----------
 
-    test('S-5 #1: Plan E with budget 30,000 warns "Over budget by SAR 8,000.00 (26.7%)" with icon, text and colour', async ({
+    test('S-5 #1, GR-4 #5: Plan E with budget 30,000 warns "Over budget by SAR 8,000.00 (26.7%)" with icon, text and colour', async ({
       page,
     }) => {
       await typePlanE(page);

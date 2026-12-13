@@ -13,13 +13,14 @@ The roles, their jobs and every user story are in [docs/](docs/): [app-roles.md]
 
 KnowledgeCity sells online training to organisations across MENA. The buyer is usually an L&D manager who must justify a training budget to Finance or HR before anything is bought. That conversation is about numbers: cost per course and per employee, budget used, employees covered, and any overspend. A calculator that answers these instantly shortens the path from interest to an approved purchase.
 
-I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift, and every figure updates as you type. Planned: two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
+I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift, and every figure updates as you type. Two roles, the L&D manager and the Finance/HR approver, share one plan through a draft, submit and decision flow with a full history, which mirrors how a training budget is really approved.
 
 It could sit on KnowledgeCity's site or in its sales process as a lead tool that helps a prospect build a business case.
 
 ## Prerequisites
 
-- **Node.js 22.23.5**, the version verified in the slice 0 CI run. It includes npm 10.9.9.
+- **Node.js 22.22 or later** (`package.json` allows `^22.22.2` or `>=24.15.0`). Node 20 is end of life, and the test tooling needs 22. Verified on 22.23.5, which includes npm 10.9.9.
+- Git, to clone the repository.
 - **Only for the end-to-end tests:** Playwright's browsers. Download them once, after installing:
 
   ```bash
@@ -28,14 +29,20 @@ It could sit on KnowledgeCity's site or in its sales process as a lead tool that
 
   On Linux, add `--with-deps` to install the system libraries the browsers need, as CI does.
 
-## Quick start
+## Install and run
 
 ```bash
+git clone https://github.com/mohammed-gaber-ramadan/mohammed-gaber-calculator.git
+cd mohammed-gaber-calculator
 npm ci
 npm run dev
 ```
 
-`npm ci` installs the exact versions in the committed `package-lock.json`. `npm run dev` starts the app at http://localhost:5173. If that port is busy, Vite uses the next free port and prints the URL.
+`npm ci` installs the exact versions in the committed `package-lock.json`. `npm run dev` starts the app at http://localhost:5173. If that port is busy, Vite uses the next free port and prints the URL. Sign in with one of the [demo accounts](#demo-credentials).
+
+To run the production build instead: `npm run build`, then `npm run preview` (http://localhost:4173).
+
+**No hosted version.** The app is not deployed; it runs locally with the commands above. Everything is in the browser, so there is no server or database to set up.
 
 ## Tests and checks
 
@@ -83,9 +90,21 @@ Before slice 5, every pull request ran all four projects and took about 15 minut
 
 **GR-5 speed check:** the 50-course test checks every figure in every project, but measures the update time (GR-5 #1, 100 ms; 200 ms in CI) on `chromium-1280` only, so the limit is always checked in the same browser.
 
-## Live URL
+**Layout and keyboard checks (slice 8):** `e2e/layout.spec.ts` and `e2e/keyboard.spec.ts` set their own viewport sizes, so they run in `chromium-1280` only, on pull requests and on `main`. They cover 768 px (GR-2 #1), 44 × 44 px controls on a 360 px touch screen (GR-2 #3), a 640 × 400 viewport standing in for 200% zoom at 1280 px (GR-4 #6), and a keyboard-only run through every action in GR-4 #2, each in English and Arabic.
 
-Not deployed yet.
+## Final checks (slice 8, 13 December 2026)
+
+| Check | Result |
+|---|---|
+| Every acceptance criterion of S-1 to S-21, GR-1 to GR-6, DR-1 and DR-3 cited by at least one test | Yes |
+| axe on every screen and dialog, both languages, at 360, 768 and 1280 px | 0 serious, 0 critical |
+| No horizontal scrolling at 360, 768 and 1280 px and at the 200% zoom stand-in, both languages | Passed |
+| Every control at least 44 × 44 px on a 360 px touch screen, both languages | Passed after one fix: the plan-name links in the lists were 24–30 px tall |
+| Keyboard only: sign in, build, save, delete, submit, guide, language, approve, return, sign out | Passed in both languages |
+| `npm audit --audit-level=high` | 0 vulnerabilities |
+| Secret scan of all 61 commits on every branch (`git log -p --all`) for GitHub, Anthropic/OpenAI, AWS, Slack and Google keys and private-key headers | No findings, with the same patterns run separately over `transcripts/` too; the author's email domain appears nowhere |
+| `tests/repoChecks.test.ts` (GR-3 #3, GR-6 #1) on every run | No image, icon or font file in the repository; no KnowledgeCity branding; no key-shaped strings outside `transcripts/`; the only passwords in the app code are the two demo values |
+| Lighthouse (now GR-7) | Not run; planned |
 
 ## Demo credentials
 
@@ -98,17 +117,64 @@ Not deployed yet.
 
 `.example` is a reserved domain, so no real mailbox is named.
 
+## Story status
+
+This table matches the statuses in [user-stories.md](docs/user-stories.md). Implemented means every acceptance criterion is met and cited by at least one automated test.
+
+| Item | Title | Status |
+|---|---|---|
+| S-1 | See total cost and cost per employee as I type | Implemented |
+| S-2 | Add, edit and remove courses | Implemented |
+| S-3 | See how much of the budget the plan uses | Implemented |
+| S-4 | See how many employees the budget covers | Implemented |
+| S-5 | See a clear warning when the plan is over budget | Implemented |
+| S-6 | Save a plan as a draft and come back to it | Implemented |
+| S-7 | Submit a plan for approval | Implemented |
+| S-8 | Delete a draft | Implemented |
+| S-9 | See all my plans and where each one stands | Implemented |
+| S-10 | See why a plan was returned | Implemented |
+| S-11 | Edit and resubmit a returned plan | Implemented |
+| S-12 | Sign in as the L&D Manager and keep my plans private | Implemented |
+| S-13 | Use the app in Arabic or English | Implemented |
+| S-14 | See numbers and amounts formatted for my language | Implemented |
+| S-15 | See the plans waiting for my decision | Implemented |
+| S-16 | Review a submitted plan with all its figures | Implemented |
+| S-17 | Approve a plan | Implemented |
+| S-18 | Return a plan with a reason | Implemented |
+| S-19 | See a plan's full history | Implemented |
+| S-20 | Sign in as the Approver with access to decisions only | Implemented |
+| S-21 | Review plans in Arabic or English | Implemented |
+| S-22 | Sign in with real accounts (planned) | Not implemented: planned for a later version |
+| S-23 | Share plans through a backend (planned) | Not implemented: planned for a later version |
+| S-24 | Include VAT and discounts in the cost (planned) | Not implemented: planned for a later version |
+| S-25 | Withdraw a submitted plan (planned) | Not implemented: planned for a later version |
+| GR-1 | "How to use" guide for each role | Implemented |
+| GR-2 | Responsive layout | Implemented |
+| GR-3 | Visual design inspired by KnowledgeCity | Implemented |
+| GR-4 | Accessibility (WCAG 2.1 AA) | Implemented |
+| GR-5 | Performance | Implemented (the 50-course speed check; Lighthouse is now GR-7) |
+| GR-6 | Security | Implemented |
+| GR-7 | Lighthouse audit (planned) | Not implemented: Lighthouse audit of 90 or more, planned; not run in this version |
+| DR-1 | Sample plans on first sign-in | Implemented |
+| DR-2 | Reset demo data | Not implemented: stretch item, cut to keep time for the final checks |
+| DR-3 | Show the demo credentials | Implemented |
+
 ## Known limitations
 
+- **No hosted version and no backend.** Plans live in one browser's `localStorage`, so a manager and an Approver must use the same browser to see each other's work. Sharing plans through a server is planned story S-23.
 - Sign-in is a client-side demo only. It shows role-based access; it is not real security.
 - The sign-in is kept in the browser's `localStorage` (`tbc.session`). Anyone who edits it in the browser's developer tools can act as the other demo person.
 - The credentials are public by design (DR-3).
 - Real authentication with organisation accounts is a planned story, S-22 in [user-stories.md](docs/user-stories.md).
+- **Reset demo data (DR-2) is not built.** Clear the site's storage to start again.
+- **Lighthouse was not run.** In slice 8 the Lighthouse criterion moved out of GR-5 (performance) into a new planned item, GR-7, so GR-5 now covers only the 50-course speed check. This was a change to the requirements doc, made at the author's request.
+- **Not verified:** a real 200% browser zoom (a 640 × 400 viewport stands in for it), real touch devices, real screen readers (announcements are checked through the live regions in tests), and Firefox on the author's machine (it runs in CI on `main`).
 
 ## How it was built
 
-- **AI tool and model:** Claude Code (desktop app, Code tab), Opus 5.5. The author directed, reviewed, tested and approved; Claude wrote the code.
-- **Code changed by hand:** none so far.
+- **AI tool and model:** Claude Code in the Claude desktop app (Code tab), with Opus 5.5 at medium effort. The author directed, reviewed, tested and approved; Claude wrote the code.
+- **Code changed by hand:** None.
+- **Time spent:** _to be filled in by the author_.
 - **Process:** each slice is planned first and approved by me, built on its own branch with tests written from the acceptance criteria, reviewed with `/code-review`, and checked by CI on a pull request. Every PR is opened from my GitHub account, and I review and merge each one myself. Claude never merges. (For PR #1, Claude ran `gh pr create` in my terminal at my request; I opened PR #2 on GitHub.)
 
 ## Transcripts
@@ -126,6 +192,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [07](transcripts/session-07.md) | Slice 5: save, submit, list and resubmit plans (S-6, S-7, S-9, S-10, S-11), conflict detection, leave prompt (PR #6) |
 | [08](transcripts/session-08.md) | Slice 6: Approver lists, plan review, approve and return (S-15 to S-19) (PR #7) |
 | [09](transcripts/session-09.md) | Slice 7: "How to use" guide for each role (GR-1), Arabic end to end (S-13, S-21), delete a draft (S-8) (PR #8) |
+| 10 | Slice 8: final checks (768 px, 200% zoom, 44 px touch targets, keyboard only, secret scan, audit), statuses, README (the slice 8 PR). Its transcript is added in a small follow-up PR after that one. |
 
 ## Assumptions
 
