@@ -13,7 +13,7 @@ The roles, their jobs and every user story are in [docs/](docs/): [app-roles.md]
 
 KnowledgeCity sells online training to organisations across MENA. The buyer is usually an L&D manager who must justify a training budget to Finance or HR before anything is bought. That conversation is about numbers: cost per course and per employee, budget used, employees covered, and any overspend. A calculator that answers these instantly shortens the path from interest to an approved purchase.
 
-I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift. Planned: the calculator screens, and two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
+I built it for MENA: English and Arabic with a right-to-left layout, number fields that accept Arabic digits, and Gulf and Egyptian currencies, including KWD's 3 decimals. The money maths is exact, with no rounding drift, and every figure updates as you type. Planned: two roles (L&D manager and Finance/HR approver) with a draft, submit and decision flow.
 
 It could sit on KnowledgeCity's site or in its sales process as a lead tool that helps a prospect build a business case.
 
@@ -120,4 +120,8 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
 - Number fields accept Western or Arabic-Indic digits, "," or "٬" as the thousands separator (in groups of 3 only), and "." or "٫" as the decimal point, with a digit on both sides. Whole-number fields (team size, learners) take no decimal point. Details are in Appendix A.3 of [user-stories.md](docs/user-stories.md).
 - Text length limits count Unicode code points after trimming spaces, so an Arabic letter or an emoji counts as one character.
+- **Plan editor** (New plan, `#/plans/new`): figures update on every keystroke. A field's message first appears when you leave a field you changed, then updates as you type; a message caused by another field (learners above a lowered team size, too many decimals after a currency change) appears at once on any field that holds a value (Appendix A.3 #2). Saving and opening plans come with the manager workflow.
+- When you leave a number field it is shown with Western digits and thousands separators, keeping the decimals you typed (`١٢٠٠` becomes `1,200`; `12.50` stays `12.50`). Figures always use the currency's decimal places.
+- Below 768 px a bar at the bottom of the plan editor keeps the total cost and an over-budget marker in view, with a "See results" button; the page keeps room below its content so a focused field is never hidden behind it.
+- Going over budget, or back within it, is announced to screen readers once, after typing pauses for half a second.
 - The visual design is inspired by KnowledgeCity's public website (palette and typography). No KnowledgeCity logo or asset is used.
