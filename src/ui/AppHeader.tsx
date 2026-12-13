@@ -2,6 +2,7 @@ import { useLanguage } from './i18n/LanguageContext';
 import { otherLanguage } from './i18n/language';
 import { roleLabelKey } from './roleLabel';
 import { useSession } from './session/SessionContext';
+import { confirmLeave } from './unsaved/leaveGuard';
 
 export function AppHeader() {
   const { language, setLanguage, t } = useLanguage();
@@ -30,7 +31,16 @@ export function AppHeader() {
           {t('languageSwitch')}
         </button>
         {person && (
-          <button type="button" className="button button--secondary" onClick={signOut}>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => {
+              // S-6 #7: signing out with unsaved changes asks first.
+              void confirmLeave().then((leave) => {
+                if (leave) signOut();
+              });
+            }}
+          >
             {t('signOut')}
           </button>
         )}

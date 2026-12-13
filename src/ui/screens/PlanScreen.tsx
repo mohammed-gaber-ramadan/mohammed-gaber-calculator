@@ -1,43 +1,113 @@
 import { useEffect, useId, useState } from 'react';
 import type { Person, PlanRecord } from '../../domain';
+import { canEdit } from '../../workflow';
+import { takeFlash } from '../flash';
 import { useLanguage } from '../i18n/LanguageContext';
 import { planService } from '../services';
+import { PlanEditor } from './plan-editor/PlanEditor';
+import { outcomeOf } from './planOutcome';
+import { latestReturn } from './plan/latestReturn';
+import { HistoryList, ReturnedBanner, StatusLine } from './plan/PlanParts';
+import { PlanView } from './plan/PlanView';
 
 type Loaded = { state: 'loading' } | { state: 'found'; plan: PlanRecord } | { state: 'not-found' } | { state: 'unreadable' };
 
 /**
  * A plan's page. A.5 #6: a plan the person may not see looks exactly like a missing one.
- * Slices 4 to 6 fill in the plan itself; for now it shows the plan's name.
+ * A Draft or Returned plan of the manager's own opens in the editor (A.4 #2); any other plan is read-only.
  */
 export function PlanScreen({ person, id }: { person: Person; id: string }) {
   const { t } = useLanguage();
   const headingId = useId();
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
+  const [arrival] = useState(() => takeFlash());
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     // App keys this screen by person and plan id, so a new plan starts again at 'loading'.
     let current = true;
-    void planService.open(person, id).then((result) => {
-      if (!current) return;
-      if (result.ok) setLoaded({ state: 'found', plan: result.value });
-      else setLoaded({ state: result.error.kind === 'storage-unavailable' ? 'unreadable' : 'not-found' });
-    }, () => {
-      if (current) setLoaded({ state: 'unreadable' });
-    });
+    void planService.open(person, id).then(
+      (result) => {
+        if (!current) return;
+        if (result.ok) setLoaded({ state: 'found', plan: result.value });
+        else setLoaded({ state: result.error.kind === 'storage-unavailable' ? 'unreadable' : 'not-found' });
+      },
+      () => {
+        if (current) setLoaded({ state: 'unreadable' });
+      },
+    );
     return () => {
       current = false;
     };
   }, [person, id]);
 
-  const message = { loading: 'loading', 'not-found': 'planNotFound', unreadable: 'storageUnreadable' } as const;
+  // The loading heading is replaced by the plan's own heading; if it had focus, focus follows (GR-4 #2).
+  const isFound = loaded.state === 'found';
+  useEffect(() => {
+    if (isFound && (document.activeElement === null || document.activeElement === document.body)) {
+      document.querySelector<HTMLElement>('main h1')?.focus();
+    }
+  }, [isFound]);
 
+  // S-7 #1: after a submit the plan is shown read-only; focus goes to its heading so the change is noticed.
+  useEffect(() => {
+    if (submitted) document.getElementById(headingId)?.focus();
+  }, [submitted, headingId]);
+
+  if (loaded.state === 'found') {
+    const { plan } = loaded;
+    const keep = (next: PlanRecord) => {
+      setLoaded({ state: 'found', plan: next });
+    };
+
+    if (canEdit(person, plan)) {
+      const returned = latestReturn(plan);
+      return (
+        <PlanEditor
+          key={plan.id}
+          heading={plan.input.name}
+          initial={plan.input}
+          initialMessage={arrival}
+          resubmit={plan.status === 'returned'}
+          banner={
+            <>
+              <StatusLine status={plan.status} />
+              {returned && <ReturnedBanner entry={returned} />}
+            </>
+          }
+          footer={<HistoryList history={plan.history} />}
+          onSave={async (input) => outcomeOf(await planService.save(person, plan.id, plan.version, input), keep)}
+          onSubmit={async (input) =>
+            outcomeOf(await planService.submit(person, plan.id, plan.version, input), (next) => {
+              setSubmitted(true);
+              keep(next);
+            })
+          }
+        />
+      );
+    }
+
+    const message = submitted ? 'planSubmitted' : arrival?.kind === 'status' ? arrival.key : null;
+    return (
+      <PlanView
+        plan={plan}
+        headingId={headingId}
+        message={
+          <div role="status" data-testid="plan-status-message">
+            {message && <p className="notice notice--success">{t(message)}</p>}
+          </div>
+        }
+      />
+    );
+  }
+
+  const text = { loading: 'loading', 'not-found': 'planNotFound', unreadable: 'storageUnreadable' } as const;
   // One heading element for every state, so focus placed on it survives the load.
   return (
     <main className="app-main">
       <section className="card" aria-labelledby={headingId}>
-        {/* User-entered text, rendered as text in its own direction (A.3 #6, A.6 #5). */}
-        <h1 id={headingId} tabIndex={-1} dir={loaded.state === 'found' ? 'auto' : undefined}>
-          {loaded.state === 'found' ? loaded.plan.input.name : t(message[loaded.state])}
+        <h1 id={headingId} tabIndex={-1}>
+          {t(text[loaded.state])}
         </h1>
       </section>
     </main>

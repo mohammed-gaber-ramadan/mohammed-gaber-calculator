@@ -51,6 +51,7 @@
   --color-warning-surface: #fffaeb;
 
   /* Shadow */
+  --color-backdrop: rgb(16 24 40 / 50%); /* behind modal dialogs */
   --shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 8%);
   --shadow-button: 0 1px 2px rgb(16 24 40 / 5%);
 

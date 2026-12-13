@@ -580,6 +580,245 @@ a.button--primary:hover {
   flex: none;
 }
 
+/* Manager workflow (S-6, S-7, S-9, S-10, S-11) */
+.plan-editor__actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.plan-editor__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-semibold);
+  border-inline-start: var(--focus-ring-width) solid;
+  border-radius: var(--radius-sm);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice--success {
+  color: var(--color-success);
+  background-color: var(--color-success-surface);
+}
+
+.notice--error {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  color: var(--color-danger);
+  background-color: var(--color-danger-surface);
+}
+
+.plan-status-line {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text);
+}
+
+.status-badge {
+  display: inline-block;
+  padding-inline: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.returned-banner {
+  margin-block-end: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-warning-surface);
+  border-inline-start: var(--focus-ring-width) solid var(--color-warning);
+  border-radius: var(--radius-md);
+}
+
+.returned-banner h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-lg);
+}
+
+.returned-banner p {
+  margin: 0;
+}
+
+.returned-banner__by {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* S-10 #3: line breaks in a reason are kept; long words wrap. */
+.reason-text {
+  margin-block-start: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  margin-block-start: var(--space-6);
+}
+
+.history__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history__entry {
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-divider);
+}
+
+.history__entry p {
+  margin: 0;
+}
+
+.history__when {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.readonly-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.readonly-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.readonly-list__row dt {
+  color: var(--color-text-muted);
+}
+
+.readonly-list__row dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.readonly-courses {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.readonly-courses__item {
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-divider);
+}
+
+.readonly-courses__item h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.plan-list__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.plan-list__top h1 {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.plan-list__filter {
+  max-inline-size: 16rem;
+  margin-block-end: var(--space-4);
+}
+
+.plan-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card .plan-row__name {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lg);
+  /* S-9 #6: a 100-character name wraps; nothing scrolls sideways. */
+  overflow-wrap: anywhere;
+}
+
+.plan-row__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.plan-row__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.plan-row__facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.card .plan-row__marker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Confirmation dialogs (A.4 #5, S-6 #7, GR-4 #3) */
+.dialog {
+  inline-size: min(32rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.dialog::backdrop {
+  background-color: var(--color-backdrop);
+}
+
+.dialog__message {
+  margin: 0 0 var(--space-6);
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
 @media (max-width: 47.99rem) {
   /* Room for the summary bar, so the last field can scroll clear of it, and focus is never hidden behind it. */
   /* --summary-bar-height is the bar's measured height (SummaryBar.tsx); the token is the fallback. */

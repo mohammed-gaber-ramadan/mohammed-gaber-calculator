@@ -48,6 +48,7 @@ npm run dev
 | `npm run build` | Production build into `dist/` (adds the Content Security Policy) |
 | `npm run preview` | Serve the production build at http://localhost:4173 |
 | `npm run test:e2e` | Builds the app, serves it, and runs the Playwright end-to-end tests with axe: Chromium and WebKit at 1280 px, Chromium at 360 px, and Firefox at 1280 px in CI (see below). Needs the Playwright browsers. |
+| `npm run test:e2e:chromium` | The same end-to-end tests on Chromium only, at 1280 px and 360 px: what CI runs on a pull request. Needs only the Chromium browser. |
 | `npm run check` | Runs `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e`, in that order, and stops at the first failure. Needs the Playwright browsers. |
 
 **Firefox runs in CI only, by default.** It doesn't launch on the author's Windows machine (`browserType.launch: spawn UNKNOWN`), so `playwright.config.ts` adds the Firefox project only when `CI` is set (as it is in GitHub Actions) or when `E2E_FIREFOX=1`. Locally, `npm run test:e2e` and `npm run check` run Chromium at 1280 and 360 px and WebKit. To include Firefox on a machine where it launches:
@@ -66,7 +67,21 @@ CI runs the dependency audit as its own step. `npm run check` does not include i
 npm audit --audit-level=high
 ```
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request, on Node 22 (22.23.5 in the slice 0 run). Its steps are: `npm ci`, lint, type check, unit tests with coverage, build, Playwright browser install, end-to-end tests, then the dependency audit.
+### Continuous integration
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on Node 22 (22.23.5 in the slice 0 run). Its steps are: `npm ci`, lint, type check, unit tests with coverage, build, Playwright browser install, end-to-end tests, then the dependency audit. Which browsers run depends on what triggered it:
+
+| Trigger | End-to-end projects | Why |
+|---|---|---|
+| Pull request | `chromium-1280` and `chromium-360` (Chromium only is installed) | Covers both languages at desktop and phone width (Definition of Done #3) and keeps PR checks short |
+| Push to `main` | Every project: Chromium, Firefox and WebKit at 1280 px, Chromium at 360 px | Full cross-browser regression after each merge |
+| Manual run (Actions → CI → Run workflow) | Every project, as on `main` | To check a branch in every browser before merging |
+
+The full runs on `main` are not PR checks, so they never block a pull request. A problem that shows only in Firefox or WebKit is found on `main` after the merge; to catch it earlier, start a manual run on the branch.
+
+Before slice 5, every pull request ran all four projects and took about 15 minutes (15m12s and 14m15s on the last two green slice 4 runs).
+
+**GR-5 speed check:** the 50-course test checks every figure in every project, but measures the update time (GR-5 #1, 100 ms; 200 ms in CI) on `chromium-1280` only, so the limit is always checked in the same browser.
 
 ## Live URL
 
@@ -107,6 +122,7 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 | [03](transcripts/session-03.md) | Slice 1: exact money, calculations and input rules in the domain layer, with unit tests (PR #2) |
 | [04](transcripts/session-04.md) | Slice 2: plan repository with the `localStorage` adapter, status workflow and access rules, sample data (PR #3) |
 | [05](transcripts/session-05.md) | Slice 3: sign-in, sign-out, role access with hash routes, demo credentials on the sign-in screen (PR #4) |
+| [06](transcripts/session-06.md) | Slice 4: calculator screens (S-1 to S-5, S-14), plan period as a date range, storage schema version 2 (PR #5) |
 
 ## Assumptions
 
@@ -120,8 +136,12 @@ Every Claude Code session is in [transcripts/](transcripts/). Each `session-NN-o
 - Money is exact: amounts are held as `BigInt` counts of the currency's minor unit (halalas, fils), never as floating-point numbers. Results are rounded only for display, half up ([src/domain](src/domain/), Appendix A.1).
 - Number fields accept Western or Arabic-Indic digits, "," or "٬" as the thousands separator (in groups of 3 only), and "." or "٫" as the decimal point, with a digit on both sides. Whole-number fields (team size, learners) take no decimal point. Details are in Appendix A.3 of [user-stories.md](docs/user-stories.md).
 - Text length limits count Unicode code points after trimming spaces, so an Arabic letter or an emoji counts as one character.
-- **Plan editor** (New plan, `#/plans/new`): figures update on every keystroke. A field's message first appears when you leave a field you changed, then updates as you type; a message caused by another field (learners above a lowered team size, too many decimals after a currency change) appears at once on any field that holds a value (Appendix A.3 #2). Saving and opening plans come with the manager workflow.
+- **Plan editor** (New plan, `#/plans/new`): figures update on every keystroke. A field's message first appears when you leave a field you changed, then updates as you type; a message caused by another field (learners above a lowered team size, too many decimals after a currency change) appears at once on any field that holds a value (Appendix A.3 #2). Save draft and Submit for approval sit below the courses.
 - A plan's period is a start date and an end date, chosen with the browser's date picker and stored as ISO calendar dates (`2027-01-01`), with no time of day or time zone, so they read the same everywhere. The plan shows them as a range, for example "1 January – 31 March 2027". Plans saved before this change (`tbc.schemaVersion` 1, when the period was free text) are migrated the first time the app reads storage: every plan is kept, its period text is replaced by empty period dates, and version 2 is written. A plan that could not be read before stays as it is. The date picker's own look, including its digits, comes from the browser.
+- **Saving and submitting (S-6, S-7, S-11):** Save needs only a valid plan name; Submit needs every field. Either one shows every message that blocks it at once and moves focus to the first such field (Appendix A.3 #2). The first save of a new plan moves to the plan's own address (`#/plans/<id>`) and replaces the New plan address, so Back doesn't return to an empty form. Submitting a new plan that was never saved creates it and submits it in one step. A Submitted or Approved plan is shown read-only, with its history.
+- **Unsaved changes (S-6 #7):** leaving a plan inside the app (a link, Back or Forward, or Sign out) asks "Leave without saving? Your changes will be lost." Reloading or closing the tab shows the browser's own warning, because browsers don't allow custom text there.
+- **A plan changed elsewhere (S-6 #9):** if the plan was saved in another tab after you opened it, your save or submit is refused, your entries stay on screen, and a Reload button loads the latest version.
+- **My plans (S-9):** newest first by the stored UTC last-updated time (S-14 #6), with a status filter. A row's period and total show "—" while that part of a draft is incomplete.
 - When you leave a number field it is shown with Western digits and thousands separators, keeping the decimals you typed (`١٢٠٠` becomes `1,200`; `12.50` stays `12.50`). Figures always use the currency's decimal places.
 - Below 768 px a bar at the bottom of the plan editor keeps the total cost and an over-budget marker in view, with a "See results" button; the page keeps room below its content so a focused field is never hidden behind it.
 - Going over budget, or back within it, is announced to screen readers once, after typing pauses for half a second.

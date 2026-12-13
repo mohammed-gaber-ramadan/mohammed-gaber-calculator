@@ -488,7 +488,7 @@ for (const language of ['en', 'ar'] as const) {
 
     test('S-5 #6: going over and back within budget is announced once each', async ({ page }) => {
       await typePlanE(page);
-      const status = page.getByRole('status');
+      const status = page.getByTestId('budget-announcement');
       await enter(budget(page), '30000');
       const over = await overBudget(page, 'SAR 8,000.00', '26.7%');
       await expect(status).toHaveText(over);
@@ -502,7 +502,7 @@ for (const language of ['en', 'ar'] as const) {
 
     // ---------- 50 courses at the largest values ----------
 
-    test('S-1 #7, S-2 #5, S-4 #5, S-5 #5, GR-5 #1: 50 courses of 1,000,000 × 100,000 are exact and fast', async ({ page }) => {
+    test('S-1 #7, S-2 #5, S-4 #5, S-5 #5, GR-5 #1: 50 courses of 1,000,000 × 100,000 are exact, and fast on chromium-1280', async ({ page }) => {
       // Filling 150 fields takes over a minute in WebKit; the speed check itself is measured in the page.
       test.setTimeout(240_000);
       await enter(teamSize(page), '100,000');
@@ -537,6 +537,13 @@ for (const language of ['en', 'ar'] as const) {
         const fieldBox = await learners(page, 50).boundingBox();
         const barBox = await bar.boundingBox();
         expect(fieldBox && barBox && fieldBox.y + fieldBox.height <= barBox.y).toBe(true);
+      }
+
+      // GR-5 #1: the timing runs on chromium-1280 only, one fixed reference browser, so the limit is
+      // checked the same way every run; the figures above are checked in every project.
+      if (test.info().project.name !== 'chromium-1280') {
+        test.info().annotations.push({ type: 'GR-5 #1', description: 'speed measured on chromium-1280 only' });
+        return;
       }
 
       // GR-5 #1: time from a change to every figure updated, measured inside the page.

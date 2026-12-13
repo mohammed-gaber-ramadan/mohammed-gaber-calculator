@@ -1,6 +1,7 @@
 // Hash routes (#/plans, #/plans/<id>, #/approvals), so the app works on any static host.
 import { useEffect, useState } from 'react';
 import type { Screen } from '../workflow';
+import { confirmLeave, hasUnsavedChanges } from './unsaved/leaveGuard';
 
 export type Route =
   | { kind: 'sign-in' }
@@ -56,8 +57,28 @@ export function navigate(route: Route, { replace = false }: { replace?: boolean 
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   useEffect(() => {
+    let shown = window.location.hash;
+    const show = (target: string) => {
+      shown = target;
+      setRoute(parseRoute(target));
+    };
     const update = () => {
-      setRoute(parseRoute(window.location.hash));
+      const target = window.location.hash;
+      if (target === shown) return;
+      // S-6 #7: leaving a plan with unsaved changes asks first. The current history entry (the one a link
+      // added, or the one Back or Forward moved to) shows the plan's address while the question is open;
+      // replaceState fires no hashchange. Leave puts the target back in that same entry, so the history
+      // ends up exactly as the link or the Back button left it, with no extra entry.
+      if (hasUnsavedChanges()) {
+        window.history.replaceState(window.history.state, '', shown);
+        void confirmLeave().then((leave) => {
+          if (!leave) return;
+          window.history.replaceState(window.history.state, '', target);
+          show(target);
+        });
+        return;
+      }
+      show(target);
     };
     window.addEventListener('hashchange', update);
     return () => {
