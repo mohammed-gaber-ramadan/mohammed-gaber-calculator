@@ -1,9 +1,14 @@
 name: CI
 
+# Pull requests run the end-to-end tests on Chromium only, at 1280 px and 360 px (Definition of Done #3),
+# to keep PR checks short. Every push to main, and a manual run (workflow_dispatch), runs every browser
+# project: Chromium, Firefox and WebKit. Those runs are not PR checks, so they never block a PR; a
+# Firefox or WebKit problem shows up on main after the merge.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +21,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      FULL_BROWSERS: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,10 +45,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install Playwright browsers
+      - name: Install Playwright browsers (pull request, Chromium only)
+        if: env.FULL_BROWSERS != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright browsers (main, all engines)
+        if: env.FULL_BROWSERS == 'true'
         run: npx playwright install --with-deps chromium firefox webkit
 
-      - name: End-to-end tests with axe
+      - name: End-to-end tests with axe (pull request, chromium-1280 and chromium-360)
+        if: env.FULL_BROWSERS != 'true'
+        run: npm run test:e2e:chromium
+
+      - name: End-to-end tests with axe (main, every project)
+        if: env.FULL_BROWSERS == 'true'
         run: npm run test:e2e
 
       - name: Dependency audit
